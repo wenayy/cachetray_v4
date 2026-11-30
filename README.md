@@ -105,7 +105,7 @@ node --test transfer-worker/test/*.test.js tests/*.test.js
 
 The repository includes production service URLs. Configure your own backend for phone and billing development.
 
-Detailed architecture, development instructions, setup guides and interview notes live in **[CacheTray Concepts](https://github.com/wenayy/cachetray-concepts)**.
+ 
 
 ## Support
 
