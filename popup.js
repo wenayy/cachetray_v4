@@ -155,9 +155,23 @@ function seedDemoData() {
 }
 
 async function loadData() {
-  const response = await chrome.runtime.sendMessage({ type: 'COLLECTION_GET' });
-  if (!response?.ok || !response.data) throw new Error(response?.error || 'Could not load your saved clips.');
-  collectionClient.initialize(normalizeStoredData(response.data));
+  try {
+    // The background worker can be asleep or busy; never wait on it forever.
+    const response = await Promise.race([
+      chrome.runtime.sendMessage({ type: 'COLLECTION_GET' }),
+      new Promise((_, reject) => setTimeout(() => reject(new Error('Background did not respond')), 3000))
+    ]);
+    if (!response?.ok || !response.data) throw new Error(response?.error || 'Could not load your saved clips.');
+    collectionClient.initialize(normalizeStoredData(response.data));
+  } catch (error) {
+    // Read-only fallback: clips live in chrome.storage.local, so show them directly.
+    // Edits still go through the background, and storage changes sync back in.
+    console.warn('CacheTray: loading clips from storage directly', error);
+    const stored = await chrome.storage.local.get(STORAGE_KEY);
+    const data = normalizeStoredData(stored[STORAGE_KEY]);
+    if (!data?.clusters) throw error;
+    collectionClient.initialize(data);
+  }
   collectionLoaded = true;
 }
 
@@ -2164,6 +2178,18 @@ const ONBOARD_KEY = 'ct_onboarded_v1';
 let onboardIdx = 0;
 const ONBOARD_TOTAL = 3;
 
+// Tell the user, once, when auto-capture refused something that looked like a
+// password or secret (only a count is stored, never the text).
+async function maybeShowSensitiveNotice() {
+  const stored = await chrome.storage.local.get(['ct_sensitive_skipped_v1', 'ct_sensitive_seen_v1']);
+  const skipped = stored.ct_sensitive_skipped_v1;
+  const seen = stored.ct_sensitive_seen_v1 || {};
+  if (!skipped?.lastAt || skipped.lastAt <= (Number(seen.lastAt) || 0)) return;
+  const count = Math.max(1, (Number(skipped.count) || 1) - (Number(seen.count) || 0));
+  showToast(`Skipped ${count} ${count === 1 ? 'copy' : 'copies'} that looked like passwords or secrets — they were not saved.`);
+  await chrome.storage.local.set({ ct_sensitive_seen_v1: { lastAt: skipped.lastAt, count: Number(skipped.count) || 0 } });
+}
+
 async function maybeShowOnboarding() {
   const overlay = document.getElementById('onboardOverlay');
   if (!overlay) return;
@@ -2208,6 +2234,7 @@ async function init() {
   captureEnabled = capData[CAPTURE_KEY] !== false;
   updateCaptureUI();
   maybeShowOnboarding();
+  maybeShowSensitiveNotice().catch(() => {});
   setInterval(() => {
     document.querySelectorAll('.time-span').forEach((element) => {
       if (element.dataset.time) {

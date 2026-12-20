@@ -1,7 +1,7 @@
 {
   "name": "CacheTray",
   "short_name": "CacheTray",
-  "start_url": "/received.html",
+  "start_url": "/received",
   "scope": "/",
   "display": "standalone",
   "background_color": "#101014",

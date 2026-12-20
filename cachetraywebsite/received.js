@@ -203,7 +203,7 @@
   function scanConnectId(value) {
     try {
       const url = new URL(value);
-      if (url.origin !== location.origin || url.pathname !== '/received.html') return null;
+      if (url.origin !== location.origin || !['/received.html', '/received'].includes(url.pathname)) return null;
       const id = new URLSearchParams(url.hash.slice(1)).get('connect');
       return /^[a-f0-9]{64}$/.test(id || '') ? id : null;
     } catch (_) { return null; }

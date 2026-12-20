@@ -7,22 +7,27 @@
   overlay.innerHTML = `<div class="modal billing-modal billing-compact" role="dialog" aria-modal="true" aria-labelledby="billingTitle">
     <div class="billing-heading"><div class="modal-title" id="billingTitle">CacheTray Pro</div><button id="billingClose" type="button" class="modal-btn cancel">Close</button></div>
     <div class="billing-scroll">
+    <p class="billing-pitch">Saving clips in Chrome is <b>free and unlimited</b>. Pro is only for <b>sending things to your phone</b>: no daily limit on screenshots, more clips on your phone, and a second phone.</p>
     <div class="billing-price"><strong>$4.99</strong><span>/ month USD</span></div>
-    <p class="billing-price-note">More room for your phone · plus applicable taxes</p>
+    <p class="billing-price-note">Plus applicable taxes · cancel anytime</p>
     <p id="billingPlanSummary" class="billing-summary" role="status">Checking your plan…</p>
-    <table class="billing-comparison" aria-label="Free and Pro phone limits"><thead><tr><th scope="col">On your phone</th><th scope="col">Free</th><th scope="col">Pro</th></tr></thead><tbody>
-      <tr><th scope="row">Images</th><td><b>5</b><small>sends / 24h</small></td><td><b id="billingProImages">50</b><small>stored / phone</small></td></tr>
-      <tr><th scope="row">Clips</th><td><b>20</b><small>per category</small></td><td><b id="billingProClips">100</b><small>per category</small></td></tr>
-      <tr><th scope="row">Phones</th><td><b>1</b></td><td><b id="billingProPhones">2</b></td></tr>
+    <table class="billing-comparison" aria-label="What you can send to your phone on Free and Pro"><thead><tr><th scope="col">Sent to your phone</th><th scope="col">Free</th><th scope="col">Pro</th></tr></thead><tbody>
+      <tr><th scope="row">Screenshots &amp; images</th><td><b>5</b><small>per day</small></td><td><b id="billingProImages">50</b><small>at a time · no daily limit</small></td></tr>
+      <tr><th scope="row">Text, links &amp; code</th><td><b>20</b><small>of each type</small></td><td><b id="billingProClips">100</b><small>of each type</small></td></tr>
+      <tr><th scope="row">Phones</th><td><b>1</b><small>connected</small></td><td><b id="billingProPhones">2</b><small>connected</small></td></tr>
     </tbody></table>
-    <div id="billingRecovery" class="billing-recovery-card" hidden><details><summary>Save your recovery key</summary><label for="billingRecoveryKey">Your private key</label>
-      <input id="billingRecoveryKey" class="phone-pair-input" readonly>
-      <p class="billing-price-note">Keep it private. Use it to restore Pro after reinstalling.</p>
-      <div class="billing-key-actions"><button id="copyRecovery" type="button" class="modal-btn">Copy key</button>
-      <button id="newRecovery" type="button" class="modal-btn">New key</button></div></details>
-      <label id="billingSavedLabel" class="billing-saved"><input id="recoverySaved" type="checkbox"> I saved my recovery key</label></div>
-    <details class="billing-fine-print"><summary>How the limits work</summary><ul><li>Phone images and clips expire after 24 hours on both plans.</li><li>Free sends renew one by one after 24 hours. Deleting images does not reset sends.</li><li>Pro has no daily send cap. Deleting or expiring an image frees a storage slot.</li><li>Clips are text, links, code and tasks. Each category has its own limit.</li><li>Cancel through Manage subscription. Local extension storage is separate.</li></ul></details>
-    <details class="billing-restore"><summary>Restore a paid subscription</summary>
+    <p class="billing-table-note">On both plans, things sent to your phone clear after 24 hours.</p>
+    <section id="billingRecovery" class="billing-recovery-card" hidden aria-labelledby="billingKeyTitle">
+      <div class="billing-step-title" id="billingKeyTitle">Step 1 · Save your recovery key</div>
+      <p class="billing-key-why">CacheTray has no accounts or passwords. This key is the <b>only way</b> to get Pro back if you reinstall Chrome or the extension, or switch computers. Save it in a password manager or notes app.</p>
+      <label class="visually-hidden" for="billingRecoveryKey">Your recovery key</label>
+      <input id="billingRecoveryKey" class="phone-pair-input billing-key-input" readonly>
+      <div class="billing-key-actions"><button id="copyRecovery" type="button" class="modal-btn cloud-primary">Copy key</button>
+      <button id="newRecovery" type="button" class="modal-btn">New key</button></div>
+      <label id="billingSavedLabel" class="billing-saved"><input id="recoverySaved" type="checkbox"> I saved this key somewhere safe</label>
+    </section>
+    <details class="billing-fine-print"><summary>How the limits work</summary><ul><li>Free: send up to 5 images in any 24 hours. Each send frees up again 24 hours later. Deleting an image on your phone does not give the send back.</li><li>Pro: no daily limit. Up to 50 images can be on your phone at once; deleting one, or letting it clear after 24 hours, makes room for another.</li><li>Text, links, code and tasks each count separately toward the clip limit.</li><li>Clips saved in Chrome are never limited by your plan.</li><li>Cancel anytime with Manage subscription.</li></ul></details>
+    <details class="billing-restore"><summary>Already paid? Restore Pro with your key</summary>
       <label for="restoreRecovery">Saved recovery key</label><input id="restoreRecovery" class="phone-pair-input" autocomplete="off" spellcheck="false" maxlength="64">
       <button id="billingRestore" type="button" class="modal-btn">Restore Pro</button></details>
     <p id="billingError" class="phone-transfer-error" role="alert"></p>
@@ -38,7 +43,7 @@
       <div class="release-feature"><span class="release-icon" aria-hidden="true">⇄</span><div><strong>Pick up where you left off</strong><p>Your text, links, code &amp; tasks sync into easy-to-find categories.</p></div></div>
       <div class="release-feature"><span class="release-icon" aria-hidden="true">⌁</span><div><strong>Select, then paste</strong><p>Highlight webpage text to copy it and save it. Available for everyone. Pause capture anytime.</p></div></div>
     </div>
-    <div class="release-pro"><strong>More room with Pro <span>$4.99/month</span></strong><div class="release-stats"><span><b>50</b>images / phone</span><span><b>100</b>clips / category</span><span><b>2</b>paired phones</span></div></div>
+    <div class="release-pro"><strong>Pro: send more to your phone <span>$4.99/month</span></strong><div class="release-stats"><span><b>50</b>images / phone</span><span><b>100</b>clips / category</span><span><b>2</b>paired phones</span></div></div>
     <details class="release-details"><summary>Free limits &amp; phone app</summary><p>Free: 5 image sends per rolling 24 hours, 20 clips per category &amp; 1 phone. Deleting images doesn’t reset sends.</p><p>Phone content expires after 24 hours on both plans. Your local extension clips are separate.</p><p>Install the phone app at <a href="https://cachetray.gitflex.lol/received.html#install" target="_blank" rel="noopener noreferrer">cachetray.gitflex.lol ↗</a>. Pro price is USD, plus applicable taxes.</p></details>
     <div class="modal-actions"><button id="newsClose" type="button" class="modal-btn">Got it</button></div></div>`;
   document.body.appendChild(news);
@@ -61,37 +66,78 @@
     const pro = account?.plan === 'pro';
     const available = account?.billing?.available === true;
     byId('billingPlanSummary').textContent = pro
-      ? `Pro active ✓ · ${account?.usage?.imagesUsed || 0} images available`
-      : `Free · ${account?.usage?.imagesSentLast24h || 0}/5 sends used`;
+      ? `You’re on Pro ✓ · ${account?.usage?.imagesUsed || 0} of ${account?.limits?.imagesPerPhone || 50} images on your phone now`
+      : `You’re on Free · ${account?.usage?.imagesSentLast24h || 0} of 5 image sends used in the last 24 hours`;
     const cap = account?.limits;
     byId('billingProImages').textContent = String(pro && cap ? cap.imagesPerPhone : 50);
     byId('billingProClips').textContent = String(pro && cap ? cap.clipsPerCategory : 100);
     byId('billingProPhones').textContent = String(pro && cap ? cap.phones : 2);
     byId('billingSavedLabel').hidden = pro || account?.billing?.subscribed === true;
-    byId('billingRecovery').hidden = !available && !account?.billing?.subscribed;
+    // Until the plan check answers, billing is unknown: still show a key we already have.
+    const billingKnown = account?.billing != null;
+    const keyReady = Boolean(byId('billingRecoveryKey').value);
+    byId('billingRecovery').hidden = billingKnown ? !available && !account?.billing?.subscribed : !keyReady && !loading;
     byId('newRecovery').hidden = account?.billing?.subscribed === true;
     byId('billingCheckout').hidden = account?.billing?.subscribed === true || pro;
-    byId('billingCheckout').textContent = available ? 'Upgrade · $4.99/month' : 'Pro checkout coming soon';
-    byId('billingCheckout').disabled = busy || !available || !byId('recoverySaved').checked;
+    const saved = byId('recoverySaved').checked;
+    const hasKey = Boolean(byId('billingRecoveryKey').value);
+    byId('billingRecoveryKey').placeholder = 'Creating your key…';
+    byId('copyRecovery').disabled = !hasKey;
+    byId('recoverySaved').disabled = !hasKey;
+    if (!account || (account.placeholder && loading)) byId('billingPlanSummary').textContent = 'Checking your plan…';
+    byId('billingKeyTitle').textContent = account?.billing?.subscribed === true || pro ? 'Your recovery key' : 'Step 1 · Save your recovery key';
+    byId('billingCheckout').textContent = !billingKnown && loading ? 'Loading…' : !available ? 'Pro checkout coming soon'
+      : saved ? 'Step 2 · Upgrade · $4.99/month' : 'Save your recovery key to continue';
+    byId('billingCheckout').disabled = busy || !available || !saved;
     byId('billingPortal').hidden = !account?.billing?.hasSubscription;
     planButton.textContent = pro ? 'Pro ✓' : 'Go Pro';
   }
+  const KEY_STORE = 'ct_billing_recovery_v1';
+  const SAVED_STORE = 'ct_billing_key_saved_v1';
+  let shownKey = '';
+  let loading = false;
+  // Remember "I saved this key" per key (only a short fingerprint is stored), so
+  // returning users are not asked again, and a new key always asks again.
+  async function showKey(key) {
+    if (!key || key === shownKey) return;
+    shownKey = key;
+    byId('billingRecoveryKey').value = key;
+    const marker = (await chrome.storage.local.get(SAVED_STORE).catch(() => ({})))?.[SAVED_STORE];
+    byId('recoverySaved').checked = marker === key.slice(0, 12);
+  }
   async function load(newKey = false) {
-    const result = await call({ type: 'BILLING_PREPARE', newKey });
-    account = result.account;
-    byId('billingRecoveryKey').value = result.recoveryKey;
-    render();
+    loading = true; render();
+    try {
+      const result = await call({ type: 'BILLING_PREPARE', newKey });
+      account = result.account;
+      await showKey(result.recoveryKey);
+    } finally { loading = false; render(); }
   }
   async function open() {
     overlay.classList.add('open'); byId('billingError').textContent = '';
-    try { await load(); } catch (error) { byId('billingError').textContent = error.message; }
     byId('billingClose').focus();
+    // Paint instantly from local storage (key + last known plan); the network
+    // refresh below only updates it. The key is created locally, so it is
+    // usually already here.
+    try {
+      const stored = await chrome.storage.local.get([KEY_STORE, 'ct_phone_plan_v1']);
+      if ((!account || account.placeholder) && stored.ct_phone_plan_v1) account = stored.ct_phone_plan_v1;
+      await showKey(stored[KEY_STORE]);
+    } catch (_) { /* fall through to the live load */ }
+    render();
+    try { await load(); } catch (error) { byId('billingError').textContent = error.message; }
   }
   const close = () => { overlay.classList.remove('open'); planButton.focus(); };
   planButton.onclick = open;
   byId('billingClose').onclick = close;
   overlay.onclick = event => { if (event.target === overlay) close(); };
-  byId('recoverySaved').onchange = render;
+  byId('recoverySaved').onchange = () => {
+    const key = byId('billingRecoveryKey').value;
+    if (key) (byId('recoverySaved').checked
+      ? chrome.storage.local.set({ [SAVED_STORE]: key.slice(0, 12) })
+      : chrome.storage.local.remove(SAVED_STORE)).catch(() => {});
+    render();
+  };
   byId('copyRecovery').onclick = async () => {
     try {
       await navigator.clipboard.writeText(byId('billingRecoveryKey').value);
@@ -102,6 +148,7 @@
   byId('newRecovery').onclick = async () => {
     if (!confirm('Replace the key for a new checkout? Keep any earlier key until you know that checkout was not paid.')) return;
     byId('recoverySaved').checked = false;
+    await chrome.storage.local.remove(SAVED_STORE).catch(() => {});
     try { await load(true); } catch (error) { byId('billingError').textContent = error.message; }
   };
   async function action(name, button) {
@@ -141,12 +188,25 @@
   });
   // A new popup must load its plan, not reset a paid user to the default label.
   // Cached state is display-only; the Worker still authorizes every paid action.
+  // Never leave the button stuck on "Checking…": unknown plan shows "Go Pro"
+  // (clicking it loads the real plan). A known cached plan is never downgraded.
+  const settle = () => { if (!account) { account = { plan: 'free', placeholder: true }; render(); } };
+  const fallbackTimer = setTimeout(settle, 4000);
+  const withTimeout = (promise, ms) => Promise.race([promise,
+    new Promise((_, reject) => setTimeout(() => reject(new Error('Plan check timed out')), ms))]);
+  async function checkPlan(attempt = 0) {
+    try {
+      const result = await withTimeout(call({ type: 'TRANSFER_DEVICES' }), 15000);
+      if (result.account) { account = result.account; render(); }
+      else settle();
+    } catch (_) {
+      settle();
+      // Service worker may have been asleep or the network flaky: retry once quietly.
+      if (attempt < 1) setTimeout(() => checkPlan(attempt + 1), 3000);
+    }
+  }
   chrome.storage.local.get('ct_phone_plan_v1').then(stored => {
-    if (!account && stored.ct_phone_plan_v1) { account = stored.ct_phone_plan_v1; render(); }
-    return call({ type: 'TRANSFER_DEVICES' });
-  }).then(result => {
-    if (result.account) { account = result.account; render(); }
-    else if (!account && result.configured === false) { account = { plan: 'free' }; render(); }
-  }).catch(() => { /* A failed check must not replace a known plan with Free. */ });
+    if (!account && stored.ct_phone_plan_v1) { account = stored.ct_phone_plan_v1; render(); clearTimeout(fallbackTimer); }
+  }).catch(() => {}).finally(() => checkPlan());
   globalThis.CacheTrayBillingUI = { open };
 })();

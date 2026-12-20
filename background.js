@@ -1,4 +1,4 @@
-importScripts('shared.js', 'collection-store.js', 'transfer-config.js', 'transfer-controller.js');
+importScripts('shared.js', 'collection-store.js', 'sensitive.js', 'transfer-config.js', 'transfer-controller.js');
 
 const {
   STORAGE_KEY, CAPTURE_KEY, COLORS, CAT_LIMIT,
@@ -134,6 +134,55 @@ function enqueueSave(task) {
   return run;
 }
 
+// ── Sensitive capture guard ──────────────────────────────────────────────────
+// Auto-capture never saves passwords, API keys, private keys or card numbers.
+// Only a count and the reason are stored, never the text. Fingerprints live in
+// memory for a short time so the same copy is counted once and a copy from a
+// password field is also refused when the clipboard poller sees it later.
+const SENSITIVE_SKIP_KEY = 'ct_sensitive_skipped_v1';
+const SENSITIVE_MEMORY_MS = 2 * 60 * 1000;
+const suppressedTextPrints = new Map();
+const countedSkipPrints = new Map();
+
+function pruneSensitiveMemory(now = Date.now()) {
+  for (const map of [suppressedTextPrints, countedSkipPrints]) {
+    for (const [print, expiresAt] of map) if (expiresAt <= now) map.delete(print);
+  }
+}
+
+function suppressTextPrint(print) {
+  pruneSensitiveMemory();
+  suppressedTextPrints.set(print, Date.now() + SENSITIVE_MEMORY_MS);
+}
+
+async function recordSensitiveSkip(print, reason) {
+  pruneSensitiveMemory();
+  if (countedSkipPrints.has(print)) return false;
+  countedSkipPrints.set(print, Date.now() + SENSITIVE_MEMORY_MS);
+  const previous = (await chrome.storage.local.get(SENSITIVE_SKIP_KEY))[SENSITIVE_SKIP_KEY] || {};
+  await chrome.storage.local.set({ [SENSITIVE_SKIP_KEY]: {
+    count: (Number(previous.count) || 0) + 1, lastAt: Date.now(), lastReason: String(reason || 'sensitive')
+  } });
+  return true;
+}
+
+// Explicit saves (force: the "save clipboard" shortcut) and typed
+// link/image captures are the user's choice and are never filtered.
+async function sensitiveCaptureSkip(text, options) {
+  if (options.force || options.dataUrl || options.imageUrl || options.type === 'link' || options.type === 'image') return null;
+  const print = CacheTraySensitive.fingerprint(text);
+  pruneSensitiveMemory();
+  // The Pro recovery key is 64 hex chars (looks like a harmless hash to the
+  // detector), but copying it from the Pro window must never put it in history.
+  const recovery = (await chrome.storage.local.get('ct_billing_recovery_v1'))?.ct_billing_recovery_v1;
+  const hit = suppressedTextPrints.has(print) ? { reason: 'sensitive-field' }
+    : recovery && text.toLowerCase() === recovery ? { reason: 'recovery-key' }
+    : CacheTraySensitive.detectSensitive(text);
+  if (!hit) return null;
+  const firstTime = await recordSensitiveSkip(print, hit.reason);
+  return { skipped: true, sensitive: true, reason: hit.reason, notify: firstTime };
+}
+
 async function addStoredNote(rawText, options = {}) {
   if (!options.force) {
     const capState = await chrome.storage.local.get(CAPTURE_KEY);
@@ -142,6 +191,8 @@ async function addStoredNote(rawText, options = {}) {
 
   const text = (rawText || '').trim();
   if (!text && !options.dataUrl) return null;
+  const sensitiveSkip = await sensitiveCaptureSkip(text, options);
+  if (sensitiveSkip) return sensitiveSkip;
 
   const data = await loadData();
   const clusterName = options.cluster || data.current || 'inbox';
@@ -322,6 +373,14 @@ chrome.permissions.onAdded.addListener(async (permissions) => {
 
 async function maybeSendCaptureToast(tabId, result, fallbackType) {
   if (typeof tabId !== 'number') return;
+  if (result?.skipped) {
+    if (!result.notify) return;
+    try {
+      await chrome.tabs.sendMessage(tabId, { type: 'SHOW_CAPTURE_TOAST', itemType: 'text', failed: true,
+        statusLabel: 'Not saved · private', preview: 'This looked like a password or secret, so CacheTray did not save it.' });
+    } catch (_) {}
+    return;
+  }
   if (!result || result.duplicate) return;
   const itemType = result.note?.type || fallbackType || 'text';
   const note = result.note || {};
@@ -464,6 +523,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   }
   if ((message.type === 'COPIED_IMAGE' && !offscreenPage)
     || (message.type === 'COPIED_TEXT' && !offscreenPage && !contentPage)
+    || (message.type === 'SENSITIVE_COPY' && !contentPage)
     || (message.type === 'quicknotes-capture-copy' && !extensionPage)) {
     sendResponse({ ok: false, error: 'Untrusted capture source.' });
     return false;
@@ -496,7 +556,11 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     try {
 
       if (message.type === 'COLLECTION_GET') {
-        const data = await enqueueSave(loadData);
+        // Prefer a read ordered after pending saves, but a stuck save must not block reads.
+        const data = await Promise.race([
+          enqueueSave(loadData),
+          new Promise(resolve => setTimeout(resolve, 2000)).then(loadData)
+        ]);
         sendResponse({ ok: true, data });
         return;
       }
@@ -556,6 +620,18 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
       }
       if (message.type === 'TRANSFER_SEND_IMAGE') {
         sendResponse({ ok: true, result: await CacheTrayTransfer.send(message.imageId, message.filename, message.receiverDeviceId) });
+        return;
+      }
+
+      if (message.type === 'SENSITIVE_COPY') {
+        // A copy from a password/card/OTP field: the page sends only a fingerprint.
+        if (typeof message.print !== 'string' || !/^[0-9a-f]{16}:\d{1,7}$/.test(message.print)) {
+          sendResponse({ ok: false, error: 'Invalid fingerprint' });
+          return;
+        }
+        suppressTextPrint(message.print);
+        const counted = await recordSensitiveSkip(message.print, 'sensitive-field');
+        sendResponse({ ok: true, notify: counted });
         return;
       }
 

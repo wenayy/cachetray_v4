@@ -2025,7 +2025,15 @@ html.light .add-input::placeholder {
 .billing-comparison small { display: block; color: var(--muted); font-size: 9px; margin-top: 5px; }
 .billing-comparison tr > :last-child { background: var(--lime-soft); }
 .billing-comparison tr > :last-child b,.billing-comparison thead th:last-child { color: var(--lime); }
-.billing-recovery-card { margin-top: 14px; padding: 10px; border: 1px solid var(--line); border-radius: 8px; font-size: 11px; }
+.billing-recovery-card { margin-top: 14px; padding: 12px; border: 1px solid var(--lime); border-radius: 8px; font-size: 11px; background: var(--lime-softer); }
+.billing-pitch { margin: 2px 0 12px; color: var(--text); font-size: 12px; line-height: 1.5; }
+.billing-pitch b { color: var(--lime); font-weight: 600; }
+.billing-table-note { margin: 8px 0 0; color: var(--muted); font-size: 10px; line-height: 1.5; }
+.billing-step-title { color: var(--lime); font-size: 12px; font-weight: 600; margin-bottom: 6px; }
+.billing-key-why { margin: 0 0 8px; color: var(--text); font-size: 11px; line-height: 1.5; }
+.billing-key-why b { color: var(--lime); }
+.billing-key-input { width: 100%; box-sizing: border-box; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 10px; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 .billing-recovery-card summary,.billing-fine-print summary { cursor: pointer; }
 .billing-recovery-card .billing-saved { margin-bottom: 0; font-size: 10px; }
 .billing-fine-print { margin-top: 12px; color: var(--muted); font-size: 10px; line-height: 1.5; }

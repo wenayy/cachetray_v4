@@ -13,7 +13,8 @@ test('page message bridge is absent; copy and cut capture reject synthetic event
   vm.runInNewContext(source.slice(start, end), {
     document: { addEventListener: (name, callback) => events.set(name, callback) },
     window: { clearTimeout() {} }, interactionReadTimer: 0,
-    getCopiedText: () => 'selected text', sendCopiedText: async (...args) => captures.push(args), requestClipboardImageCheck() {}
+    getCopiedText: () => 'selected text', sendCopiedText: async (...args) => captures.push(args), requestClipboardImageCheck() {},
+    copyIsFromSensitiveField: () => false, reportSensitiveCopy() {}
   });
   events.get('copy')({ isTrusted: false });
   events.get('cut')({ isTrusted: false });

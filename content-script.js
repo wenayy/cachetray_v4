@@ -30,6 +30,57 @@
     }
   }, true);
 
+  // ── Sensitive fields ───────────────────────────────────────────────────────
+  // Copies from password, one-time-code and card fields are never captured.
+  // The background gets only a fingerprint so it can also refuse the same text
+  // when the clipboard poller reads it. Keep fingerprintText identical to
+  // CacheTraySensitive.fingerprint in sensitive.js (tests enforce this).
+  const SENSITIVE_AUTOCOMPLETE = /\b(current-password|new-password|one-time-code|cc-[a-z-]+)\b/i;
+  const SENSITIVE_NAME = /pass|pwd|otp|totp|cvv|cvc|card.?num|ccnum|secret|token|(^|[^a-z])pin([^a-z]|$)/i;
+
+  function fingerprintText(input) {
+    const text = String(input || '').replace(/\r\n?/g, '\n').trim();
+    let a = 0x811c9dc5, b = 0x01000193 ^ text.length;
+    for (let i = 0; i < text.length; i++) {
+      const code = text.charCodeAt(i);
+      a = Math.imul(a ^ code, 0x01000193) >>> 0;
+      b = Math.imul(b ^ code, 0x5bd1e995) >>> 0;
+    }
+    return a.toString(16).padStart(8, '0') + b.toString(16).padStart(8, '0') + ':' + text.length;
+  }
+
+  function isSensitiveField(el) {
+    if (!el || el.nodeType !== 1 || !(el.tagName === 'INPUT' || el.tagName === 'TEXTAREA')) return false;
+    if (el.tagName === 'INPUT' && String(el.type).toLowerCase() === 'password') return true;
+    const autocomplete = el.getAttribute('autocomplete') || '';
+    if (SENSITIVE_AUTOCOMPLETE.test(autocomplete)) return true;
+    // "Show password" toggles turn type=password into type=text; the field's
+    // name/id usually still says what it holds.
+    const hints = [el.name, el.id, autocomplete, el.getAttribute('aria-label'), el.getAttribute('data-testid')]
+      .filter(Boolean).join(' ');
+    return SENSITIVE_NAME.test(hints);
+  }
+
+  function deepActiveElement() {
+    let el = document.activeElement;
+    while (el && el.shadowRoot && el.shadowRoot.activeElement) el = el.shadowRoot.activeElement;
+    return el;
+  }
+
+  function copyIsFromSensitiveField(event) {
+    if (isSensitiveField(deepActiveElement())) return true;
+    const path = event?.composedPath?.() || [];
+    return path.some(node => isSensitiveField(node));
+  }
+
+  function reportSensitiveCopy(text) {
+    const print = fingerprintText(text);
+    if (!/^[0-9a-f]{16}:\d{1,7}$/.test(print)) return;
+    chrome.runtime.sendMessage({ type: 'SENSITIVE_COPY', print }).then(response => {
+      if (response?.notify) showCaptureToast('text', 'Copied from a password or card field, so CacheTray did not save it.', true, 'Not saved · private');
+    }).catch(() => {});
+  }
+
   function normalizeClipboardText(value) {
     if (typeof value !== 'string') return '';
     return value.trim();
@@ -100,7 +151,7 @@
       task:  { label: 'Task',    color: '#f87171', icon: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>' },
       text:  { label: 'Text',    color: '#94a3b8', icon: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="17" y1="10" x2="3" y2="10"/><line x1="21" y1="6" x2="3" y2="6"/><line x1="21" y1="14" x2="3" y2="14"/><line x1="17" y1="18" x2="3" y2="18"/></svg>' },
     };
-    const meta = failed ? { ...TYPE_META.image, color: '#f87171' } : (TYPE_META[itemType] || TYPE_META.text);
+    const meta = failed ? { ...(TYPE_META[itemType] || TYPE_META.image), color: '#f87171' } : (TYPE_META[itemType] || TYPE_META.text);
 
     let wrapper = document.getElementById('__qn_toast_wrap__');
     if (!wrapper) {
@@ -317,6 +368,8 @@
       (event.key === 'c' || event.key === 'C' || event.key === 'x' || event.key === 'X');
 
     if (!isClipboardShortcut) return;
+    // The copy event reports password-field copies; never read them back.
+    if (isSensitiveField(deepActiveElement())) return;
     scheduleClipboardRead();
   }
 
@@ -351,6 +404,10 @@
       const text = getCopiedText(event);
       window.clearTimeout(interactionReadTimer);
 
+      if (copyIsFromSensitiveField(event)) {
+        if (text) reportSensitiveCopy(text);
+        return;
+      }
       if (text) {
         sendCopiedText(text, 'copy-event').catch(() => {});
       } else {
@@ -366,6 +423,10 @@
       if (!event.isTrusted) return;
       const text = getCopiedText(event);
       window.clearTimeout(interactionReadTimer);
+      if (copyIsFromSensitiveField(event)) {
+        if (text) reportSensitiveCopy(text);
+        return;
+      }
       if (text) {
         sendCopiedText(text, 'cut-event').catch(() => {});
       }
@@ -565,7 +626,8 @@
     if (!message || !message.type) return false;
 
     if (message.type === 'SHOW_CAPTURE_TOAST') {
-      showCaptureToast(message.itemType || 'text', message.preview || message.text || '', message.failed === true);
+      showCaptureToast(message.itemType || 'text', message.preview || message.text || '', message.failed === true,
+        typeof message.statusLabel === 'string' ? message.statusLabel.slice(0, 40) : '');
       return false;
     }
 
