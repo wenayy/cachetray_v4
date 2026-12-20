@@ -155,23 +155,29 @@ function seedDemoData() {
 }
 
 async function loadData() {
-  try {
-    // The background worker can be asleep or busy; never wait on it forever.
-    const response = await Promise.race([
-      chrome.runtime.sendMessage({ type: 'COLLECTION_GET' }),
-      new Promise((_, reject) => setTimeout(() => reject(new Error('Background did not respond')), 3000))
-    ]);
+  // Paint instantly: clips are already in chrome.storage.local, so read them
+  // directly (a few ms) instead of waiting for the background worker, which
+  // may be asleep or busy. Then confirm with the background without blocking;
+  // receive() only accepts it if it is at least as new, and later saves still
+  // arrive through storage.onChanged.
+  const stored = await chrome.storage.local.get(STORAGE_KEY).catch(() => ({}));
+  const local = normalizeStoredData(stored?.[STORAGE_KEY]);
+  const fromBackground = Promise.race([
+    chrome.runtime.sendMessage({ type: 'COLLECTION_GET' }),
+    new Promise((_, reject) => setTimeout(() => reject(new Error('Background did not respond')), 3000))
+  ]).then(response => {
     if (!response?.ok || !response.data) throw new Error(response?.error || 'Could not load your saved clips.');
-    collectionClient.initialize(normalizeStoredData(response.data));
-  } catch (error) {
-    // Read-only fallback: clips live in chrome.storage.local, so show them directly.
-    // Edits still go through the background, and storage changes sync back in.
-    console.warn('CacheTray: loading clips from storage directly', error);
-    const stored = await chrome.storage.local.get(STORAGE_KEY);
-    const data = normalizeStoredData(stored[STORAGE_KEY]);
-    if (!data?.clusters) throw error;
-    collectionClient.initialize(data);
+    return normalizeStoredData(response.data);
+  });
+  if (local?.clusters) {
+    collectionClient.initialize(local);
+    collectionLoaded = true;
+    fromBackground.then(data => collectionClient.receive(data))
+      .catch(error => console.warn('CacheTray: background check skipped', error));
+    return;
   }
+  // First run (nothing stored yet): the background creates the starting inbox.
+  collectionClient.initialize(await fromBackground);
   collectionLoaded = true;
 }
 
