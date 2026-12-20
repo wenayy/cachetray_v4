@@ -60,3 +60,12 @@ test('clipboard polling records hashes only after an acknowledged save and retri
   await context.pollClipboard();
   assert.equal(sends, 2);
 });
+
+test('offscreen clipboard watcher never touches chrome.storage (unavailable in offscreen documents)', () => {
+  // Regression: a storage read here threw silently on every poll, so copied
+  // images and address-bar links were never captured. Pause is enforced by
+  // the background save instead.
+  const source = fs.readFileSync('offscreen.js', 'utf8').replace(/\/\/.*$/gm, '');
+  assert.doesNotMatch(source, /chrome\.storage/);
+  assert.match(source, /saved\?\.result\?\.duplicate/);
+});

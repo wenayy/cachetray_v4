@@ -146,7 +146,7 @@ async function pollClipboard() {
   if (pollingInProgress) return;
   pollingInProgress = true;
   try {
-    if ((await chrome.storage.local.get('qn_capture_enabled')).qn_capture_enabled === false) return;
+    // Pause is enforced by the background save; chrome.storage is unavailable in offscreen documents.
     if (activeReadPromise) return;
     if (Date.now() - lastManualReadAt < MANUAL_READ_COOLDOWN_MS) return;
 
@@ -162,7 +162,7 @@ async function pollClipboard() {
         mime: result.mime,
         source: 'poll'
       });
-      if (saved?.ok) { lastImageHash = hash; lastTextHash = ''; }
+      if (saved?.ok || saved?.result?.duplicate) { lastImageHash = hash; lastTextHash = ''; }
 
     } else if (result.text) {
       const hash = textHash(result.text);
@@ -172,7 +172,7 @@ async function pollClipboard() {
         text: result.text,
         source: 'poll'
       });
-      if (saved?.ok) { lastTextHash = hash; lastImageHash = ''; }
+      if (saved?.ok || saved?.result?.duplicate) { lastTextHash = hash; lastImageHash = ''; }
     }
   } catch (_) {}
   finally { pollingInProgress = false; }
