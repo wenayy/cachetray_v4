@@ -1,0 +1,58 @@
+# CacheTray changelog and release notes
+
+Read this first when picking the project up again. It records what shipped,
+why, and how to release without losing work.
+
+## Where things live
+
+| Part | Location | How it is deployed |
+|---|---|---|
+| Chrome extension | repo root (`manifest.json`, `background.js`, `popup.js`, …) | `node scripts/package-extension.cjs` → upload `CacheTray-<version>.zip` in the Chrome Web Store dashboard |
+| Phone web app + site | `cachetraywebsite/` → https://cachetray.gitflex.lol | Cloudflare Pages project `cachetray-web`, **not connected to Git**. Deploy by hand (see below) |
+| API / billing Worker | `transfer-worker/` → `cachetray-transfer-api.cachetray-vinay.workers.dev` | `cd transfer-worker && npx wrangler deploy` |
+| Payments | Dodo Payments (live mode) | Secrets `DODO_API_KEY`, `DODO_WEBHOOK_SECRET`, R2 keys are set on the Worker |
+
+Extension ID in the Store: `pgohpbolcaaoenhaapkikmheckannlpn`.
+
+## Release checklist
+
+1. **Version must be higher than the Store's.** Check the published version first; the Store rejects equal or lower versions.
+2. **Never build from an out-of-date repo.** 1.8.2 was published from code that was never pushed, so 1.8.3 briefly lost its clipboard fix. If unsure, download the published package and diff it:
+   `https://clients2.google.com/service/update2/crx?response=redirect&prodversion=159.0&acceptformat=crx2,crx3&x=id%3Dpgohpbolcaaoenhaapkikmheckannlpn%26uc`
+   then `unzip -o <file>.crx -d store-copy` and compare with the repo.
+3. Run every test: `for f in tests/*.test.js; do node --test "$f"; done` and `cd transfer-worker && npm ci && for f in test/*.test.js; do node --test "$f"; done`.
+4. Build: `node scripts/package-extension.cjs` (includes a credential scan).
+5. **Test with only one CacheTray installed.** Two copies (Store + unpacked, or a sideloaded .crx) each keep separate storage and both show "Text saved" toasts; it looks like clips are missing.
+6. Commit and push to GitHub `main`.
+
+Website deploy (only when `cachetraywebsite/` changed):
+
+```
+DIR=$(node scripts/prepare-pages.cjs | python3 -c "import json,sys;print(json.load(sys.stdin)['directory'])")
+cd transfer-worker && npx wrangler pages deploy "$DIR" --project-name cachetray-web --branch main
+```
+
+Cloudflare Pages redirects `/x.html` → `/x` (308). The phone app's service worker must cache the final URL (`/received`), never the `.html` one.
+
+## 1.8.3 (2026-12-20)
+
+Built from the published 1.8.2 plus the fixes below. Worker and Dodo setup unchanged.
+
+**Reliability**
+- Go Pro button no longer sticks on "Checking…": 4 s fallback, timeout, one retry; a cached Pro plan is never downgraded (`billing-ui.js`).
+- Inbox paints instantly from `chrome.storage.local`; the background answer is merged afterwards, so a sleeping or busy service worker can't leave it blank (`popup.js`, `background.js`).
+- Restored 1.8.2's clipboard-watcher fix that was missing from the repo: `offscreen.js` must not use `chrome.storage` (unavailable in offscreen documents). Without it, copied images and address-bar links were never captured. Regression test in `tests/capture-security.test.js`.
+
+**Pro window**
+- Plain wording: saving in Chrome is free; Pro is only for sending to the phone. Comparison rows use matching units.
+- Recovery key always visible as "Step 1" with an explanation; checkout stays locked until "I saved this key" is ticked (remembered per key by a 12-char fingerprint).
+- Opens instantly from local storage instead of blank; loading states for first-time users.
+
+**Privacy**
+- New `sensitive.js`: passwords, API keys, private keys, card numbers and labelled credentials are not auto-saved. Copies from password / one-time-code / card fields are refused. The Pro recovery key is never saved to history. Only a count is stored, never the text; the popup shows a notice. Explicit saves (shortcut, links, images, typed clips) are not filtered. Right-click "Save selection" is filtered.
+- Known limits: random-looking IDs (e.g. YouTube video IDs) can be blocked; plain-word passwords may be missed.
+
+**Website** (deployed 2026-12-20)
+- `sw.js` caches `/received` (cache v17) so the installed phone app opens offline; `manifest.webmanifest` `start_url` is `/received`; the scanner accepts both link forms.
+
+**Payment flow (for reference)**: Dodo checkout → user returns to `/billing-return` (static page, same for every outcome) → Dodo webhook → Worker verifies the signature, re-fetches the subscription and marks the install Pro in D1 → the extension picks it up when the popup opens or within 5 minutes (phone sync alarm).
