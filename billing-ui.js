@@ -124,6 +124,10 @@
     byId('billingCheckout').disabled = busy || !available || !saved;
     byId('billingPortal').hidden = !account?.billing?.hasSubscription;
     proTag.hidden = !pro;
+    // Pro users already bought: hide the sales pitch and price, lead with what they use.
+    for (const sel of ['.billing-pitch', '.billing-price', '.billing-price-note']) {
+      const el = overlay.querySelector?.(sel); if (el) el.hidden = pro;
+    }
     if (pro) {
       const label = aiConnected ? 'Claude & ChatGPT · connected' : aiHintSeen ? 'Use in Claude & ChatGPT' : 'New: use your clips in Claude & ChatGPT';
       planButton.className = 'ai-btn icon-action' + (aiConnected ? ' active' : '') + (!aiHintSeen ? ' has-ai-hint' : '');
