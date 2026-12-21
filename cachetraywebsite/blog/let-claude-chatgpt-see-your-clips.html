@@ -7,9 +7,9 @@
 <meta name="description" content="Give Claude and ChatGPT access to the screenshots, links and code you copied in Chrome. Connect CacheTray as an MCP connector in two minutes, then ask “show my last screenshot”."/>
 <meta name="keywords" content="Claude see my screenshots, ChatGPT read clipboard, Claude MCP connector, ChatGPT custom MCP server, give Claude access to clipboard, CacheTray connector"/>
 <link rel="icon" type="image/png" href="../logo-icon.png"/>
-<link rel="canonical" href="https://cachetray.gitflex.lol/blog/let-claude-chatgpt-see-your-clips.html"/>
+<link rel="canonical" href="https://cachetray.gitflex.lol/blog/let-claude-chatgpt-see-your-clips"/>
 <meta property="og:type" content="article"/>
-<meta property="og:url" content="https://cachetray.gitflex.lol/blog/let-claude-chatgpt-see-your-clips.html"/>
+<meta property="og:url" content="https://cachetray.gitflex.lol/blog/let-claude-chatgpt-see-your-clips"/>
 <meta property="og:title" content="How to Let Claude and ChatGPT See Your Screenshots and Copied Links"/>
 <meta property="og:description" content="Give Claude and ChatGPT access to the screenshots, links and code you copied in Chrome. Connect CacheTray as an MCP connector in two minutes, then ask “show my last screenshot”."/>
 <meta property="og:image" content="https://cachetray.gitflex.lol/logo-banner.png"/>
@@ -17,7 +17,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Serif+Display:ital@0;1&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet"/>
 <script type="application/ld+json">
-{"@context": "https://schema.org", "@type": "Article", "headline": "How to Let Claude and ChatGPT See Your Screenshots and Copied Links", "description": "Give Claude and ChatGPT access to the screenshots, links and code you copied in Chrome. Connect CacheTray as an MCP connector in two minutes, then ask “show my last screenshot”.", "datePublished": "2026-12-22", "dateModified": "2026-12-22", "author": {"@type": "Organization", "name": "CacheTray"}, "publisher": {"@type": "Organization", "name": "CacheTray", "url": "https://cachetray.gitflex.lol", "logo": {"@type": "ImageObject", "url": "https://cachetray.gitflex.lol/logo-icon.png"}}, "image": "https://cachetray.gitflex.lol/logo-banner.png", "url": "https://cachetray.gitflex.lol/blog/let-claude-chatgpt-see-your-clips.html", "mainEntityOfPage": "https://cachetray.gitflex.lol/blog/let-claude-chatgpt-see-your-clips.html"}
+{"@context": "https://schema.org", "@type": "Article", "headline": "How to Let Claude and ChatGPT See Your Screenshots and Copied Links", "description": "Give Claude and ChatGPT access to the screenshots, links and code you copied in Chrome. Connect CacheTray as an MCP connector in two minutes, then ask “show my last screenshot”.", "datePublished": "2026-12-22", "dateModified": "2026-12-22", "author": {"@type": "Organization", "name": "CacheTray"}, "publisher": {"@type": "Organization", "name": "CacheTray", "url": "https://cachetray.gitflex.lol", "logo": {"@type": "ImageObject", "url": "https://cachetray.gitflex.lol/logo-icon.png"}}, "image": "https://cachetray.gitflex.lol/logo-banner.png", "url": "https://cachetray.gitflex.lol/blog/let-claude-chatgpt-see-your-clips", "mainEntityOfPage": "https://cachetray.gitflex.lol/blog/let-claude-chatgpt-see-your-clips"}
 </script>
 <script type="application/ld+json">
 {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Can Claude see my screenshots?", "acceptedAnswer": {"@type": "Answer", "text": "Not by default. With CacheTray Pro you connect Claude to your CacheTray clips through an MCP connector; Claude can then open screenshots you copied in the last 7 days when you ask about them."}}, {"@type": "Question", "name": "Can ChatGPT read my clipboard?", "acceptedAnswer": {"@type": "Answer", "text": "ChatGPT cannot read your system clipboard. With the CacheTray connector it can search and open clips that CacheTray saved from your clipboard in the last 7 days, after you approve it with a one-time code."}}, {"@type": "Question", "name": "What is an MCP connector?", "acceptedAnswer": {"@type": "Answer", "text": "MCP (Model Context Protocol) is the standard Claude and ChatGPT use to call outside tools. A connector is a URL the app talks to; CacheTray’s is https://mcp.cachetray.gitflex.lol/mcp."}}, {"@type": "Question", "name": "How much does it cost?", "acceptedAnswer": {"@type": "Answer", "text": "The connector is part of CacheTray Pro at $4.99 per month. Saving clips in Chrome and sending them to ChatGPT or Claude by hand stays free."}}, {"@type": "Question", "name": "How do I disconnect?", "acceptedAnswer": {"@type": "Answer", "text": "Open the extension, go to Pro → Use in Claude & ChatGPT and click Disconnect all and delete cloud copy. Access ends immediately."}}]}
@@ -74,7 +74,7 @@ footer{border-top:0.5px solid var(--line);padding:32px;display:flex;align-items:
     <a href="../#how">How it works</a>
     <a href="../#features">Features</a>
     <a href="./">Blog</a>
-    <a href="../privacy.html">Privacy</a>
+    <a href="../privacy">Privacy</a>
   </div>
   <a href="https://chromewebstore.google.com/detail/cachetray/pgohpbolcaaoenhaapkikmheckannlpn" class="btn-primary" target="_blank">Add to Chrome — Free</a>
 </nav>
@@ -131,10 +131,10 @@ footer{border-top:0.5px solid var(--line);padding:32px;display:flex;align-items:
   <p>The steps are the same, but in ChatGPT you add it from the Plugins page as a <strong>custom MCP server</strong> with the same URL. Depending on your ChatGPT plan, custom connectors may need developer mode turned on. Use a fresh code from the extension.</p>
 
   <h2>Is it private?</h2>
-  <p>The connector is off by default and only for Pro. When you turn it on, only clips from the last 7 days are synced, and each one is deleted after 7 days. Anything that looks like a password, private key or card number is held back. Claude or ChatGPT can only see your clips after you approve them with a code, and <strong>Disconnect all</strong> in the extension revokes every app and deletes the cloud copy at once. Details are in the <a href="../privacy.html">privacy policy</a>.</p>
+  <p>The connector is off by default and only for Pro. When you turn it on, only clips from the last 7 days are synced, and each one is deleted after 7 days. Anything that looks like a password, private key or card number is held back. Claude or ChatGPT can only see your clips after you approve them with a code, and <strong>Disconnect all</strong> in the extension revokes every app and deletes the cloud copy at once. Details are in the <a href="../privacy">privacy policy</a>.</p>
 
   <h2>Does it also work on my phone?</h2>
-  <p>Yes. Connectors you add on claude.ai are also available in the Claude mobile app, so you can ask about something you copied on your laptop while you are away from it. CacheTray’s own <a href="get-clipboard-on-phone.html">phone app</a> is separate and shows your clips directly.</p>
+  <p>Yes. Connectors you add on claude.ai are also available in the Claude mobile app, so you can ask about something you copied on your laptop while you are away from it. CacheTray’s own <a href="get-clipboard-on-phone">phone app</a> is separate and shows your clips directly.</p>
 
   <div class="cta-box">
     <h2>Let Claude and ChatGPT find your clips</h2>
@@ -166,7 +166,7 @@ footer{border-top:0.5px solid var(--line);padding:32px;display:flex;align-items:
     CacheTray · Free Chrome Extension
   </div>
   <div class="footer-links">
-    <a href="../privacy.html">Privacy Policy</a>
+    <a href="../privacy">Privacy Policy</a>
     <a href="./">Blog</a>
     <a href="https://buymeacoffee.com/vinaycjoshz" target="_blank">☕ Buy me a coffee</a>
   </div>

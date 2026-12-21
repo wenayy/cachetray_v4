@@ -6,7 +6,7 @@
     <priority>1.0</priority>
   </url>
   <url>
-    <loc>https://cachetray.gitflex.lol/privacy.html</loc>
+    <loc>https://cachetray.gitflex.lol/privacy</loc>
     <changefreq>yearly</changefreq>
     <priority>0.3</priority>
   </url>
@@ -16,31 +16,31 @@
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://cachetray.gitflex.lol/blog/send-screenshots-to-chatgpt.html</loc>
+    <loc>https://cachetray.gitflex.lol/blog/send-screenshots-to-chatgpt</loc>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://cachetray.gitflex.lol/blog/best-ai-clipboard-extension.html</loc>
+    <loc>https://cachetray.gitflex.lol/blog/best-ai-clipboard-extension</loc>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://cachetray.gitflex.lol/blog/collect-research-links-for-claude.html</loc>
+    <loc>https://cachetray.gitflex.lol/blog/collect-research-links-for-claude</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://cachetray.gitflex.lol/blog/send-code-snippets-to-ai.html</loc>
+    <loc>https://cachetray.gitflex.lol/blog/send-code-snippets-to-ai</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://cachetray.gitflex.lol/blog/clipboard-manager-ai-workflows.html</loc>
+    <loc>https://cachetray.gitflex.lol/blog/clipboard-manager-ai-workflows</loc>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
   </url>
-  <url><loc>https://cachetray.gitflex.lol/support.html</loc></url>
-  <url><loc>https://cachetray.gitflex.lol/blog/let-claude-chatgpt-see-your-clips.html</loc><lastmod>2026-12-22</lastmod></url>
-  <url><loc>https://cachetray.gitflex.lol/blog/get-clipboard-on-phone.html</loc><lastmod>2026-12-22</lastmod></url>
+  <url><loc>https://cachetray.gitflex.lol/support</loc></url>
+  <url><loc>https://cachetray.gitflex.lol/blog/let-claude-chatgpt-see-your-clips</loc><lastmod>2026-12-22</lastmod></url>
+  <url><loc>https://cachetray.gitflex.lol/blog/get-clipboard-on-phone</loc><lastmod>2026-12-22</lastmod></url>
 </urlset>
