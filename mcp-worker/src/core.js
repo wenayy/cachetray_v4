@@ -74,7 +74,7 @@ export async function redeemConnectCode(env, rawCode, ip, now = Date.now()) {
       ON CONFLICT(ip) DO UPDATE SET failures = CASE WHEN window_start > ? THEN failures + 1 ELSE 1 END,
       window_start = CASE WHEN window_start > ? THEN window_start ELSE excluded.window_start END`)
       .bind(ip, now, now - 60 * 60 * 1000, now - 60 * 60 * 1000).run();
-    return { error: 'That code is wrong or expired. Get a new one in the CacheTray extension.' };
+    return { error: 'That code is wrong, expired or already used. Each code works once: if you just connected, you are done, so go back to the app. Otherwise get a new code in the CacheTray extension.' };
   }
   const used = await env.DB.prepare('DELETE FROM ai_connect_codes WHERE code_hash = ? AND expires_at > ?')
     .bind(await sha256(code), now).run();

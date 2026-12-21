@@ -105,6 +105,8 @@
   async function status() {
     const state = await settings();
     const remote = await api('/api/status');
+    // The header button shows a green dot while an AI app is connected.
+    await chrome.storage.local.set({ ct_ai_status_v1: { connected: (remote.connections || []).length > 0, enabled: state.enabled } });
     return { enabled: state.enabled, connectorUrl: `${BASE}/mcp`, ...remote };
   }
 
@@ -135,6 +137,7 @@
     const state = await settings();
     state.enabled = false; state.synced = {};
     await saveSettings(state);
+    await chrome.storage.local.set({ ct_ai_status_v1: { connected: false, enabled: false } });
     return result;
   }
 

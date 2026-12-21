@@ -2632,6 +2632,15 @@ html.light .grid-card.selected {
 .billing-ai-code { margin-top: 10px; }
 .billing-ai-code-value { font: 700 22px ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: 3px; color: var(--lime); text-align: center; padding: 8px; border: 1px dashed var(--lime); border-radius: 8px; }
 .billing-modal [hidden] { display: none !important; }
-.billing-plan-button.has-ai-hint { position: relative; }
-.billing-plan-button.has-ai-hint::after { content: ''; position: absolute; top: -3px; right: -3px; width: 9px; height: 9px; border-radius: 50%; background: var(--lime); box-shadow: 0 0 0 2px var(--bg, #111); }
+.pro-tag { margin-left: 6px; padding: 3px 5px; border: 0; border-radius: 4px; background: var(--lime); color: #111; font: 800 9px/1 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: 0.6px; cursor: pointer; flex-shrink: 0; }
+.pro-tag:hover { filter: brightness(1.08); }
+.pro-tag:focus-visible, .ai-btn:focus-visible { outline: 2px solid var(--lime); outline-offset: 2px; }
+.pro-tag[hidden] { display: none; }
+.ai-btn { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 27px; height: 27px; padding: 0; flex-shrink: 0; color: var(--muted); background: var(--field-bg); border: 0.5px solid var(--line-strong); border-radius: 999px; cursor: pointer; transition: color 0.15s, background 0.15s, border-color 0.15s; }
+.ai-btn:hover { color: var(--lime); border-color: var(--lime); }
+.ai-btn.active { color: var(--lime); background: var(--lime-soft); border-color: var(--lime); }
+.ai-btn.active .cloud-status-dot { background: var(--green); }
+.ai-btn.has-ai-hint { color: var(--lime); border-color: var(--lime); }
+.ai-btn.has-ai-hint .cloud-status-dot { background: var(--lime); animation: cloudPulse 0.9s ease-in-out infinite alternate; }
+@media (prefers-reduced-motion: reduce) { .ai-btn.has-ai-hint .cloud-status-dot { animation: none; } }
 .release-tag { font-style: normal; font-size: 10px; padding: 1px 6px; margin-left: 4px; border-radius: 999px; background: var(--lime); color: #111; vertical-align: middle; }

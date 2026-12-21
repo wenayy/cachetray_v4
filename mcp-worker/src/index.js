@@ -37,7 +37,7 @@ function consentForm(request, consent, error = '') {
   <ol><li>Open the CacheTray extension in Chrome.</li><li>Go Pro → <b>Use in Claude &amp; ChatGPT</b> → <b>Get connect code</b>.</li><li>Type the code here.</li></ol>
   <form method="post" action="${escapeHtml(action.pathname + action.search)}">
   <label class="muted" for="code">Connect code</label>
-  <input id="code" name="code" autocomplete="one-time-code" maxlength="9" placeholder="ABCD-2345" required autofocus>
+  <input id="code" name="code" autocomplete="one-time-code" maxlength="24" placeholder="ABCD-2345" required autofocus>
   ${error ? `<p class="err" role="alert">${escapeHtml(error)}</p>` : ''}
   <button type="submit">Allow access</button></form>
   <p class="muted">Sending you back to ${escapeHtml(consent.clientDomain || new URL(consent.redirectUri).hostname)}. You can disconnect anytime in the extension. <a href="https://cachetray.gitflex.lol/privacy">Privacy</a></p>`,

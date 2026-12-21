@@ -79,6 +79,15 @@
   bar?.append(newsButton);
   let account = null;
   let aiHintSeen = true;
+  let aiConnected = false;
+  // Pro is a status, not an action: a small tag beside the name. The header button
+  // becomes the Pro feature people use: Claude & ChatGPT.
+  const proTag = document.createElement('button'); proTag.type = 'button';
+  proTag.className = 'pro-tag'; proTag.textContent = 'PRO'; proTag.hidden = true;
+  proTag.title = 'CacheTray Pro · plan, recovery key and billing'; proTag.setAttribute('aria-label', 'CacheTray Pro: plan and billing');
+  document.querySelector('.app-identity .app-name')?.after?.(proTag);
+  const AI_ICON = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M12 8.5l.9 2 2 .9-2 .9-.9 2-.9-2-2-.9 2-.9z" fill="currentColor" stroke="none"/></svg>';
+  chrome.storage.local.get('ct_ai_status_v1').then(s => { aiConnected = s.ct_ai_status_v1?.connected === true; render(); }).catch(() => {});
   chrome.storage.local.get('ct_ai_hint_seen_v1').then(s => { aiHintSeen = s.ct_ai_hint_seen_v1 === true; render(); }).catch(() => {});
   let busy = false;
   async function call(message) {
@@ -114,10 +123,16 @@
       : saved ? 'Step 2 · Upgrade · $4.99/month' : 'Save your recovery key to continue';
     byId('billingCheckout').disabled = busy || !available || !saved;
     byId('billingPortal').hidden = !account?.billing?.hasSubscription;
-    planButton.textContent = pro ? 'Pro ✓' : 'Go Pro';
-    // Tell Pro users the AI connector exists until they have opened it once.
-    planButton.classList.toggle('has-ai-hint', pro && !aiHintSeen);
-    planButton.title = pro ? (aiHintSeen ? 'CacheTray Pro' : 'New: use your clips in Claude & ChatGPT') : 'CacheTray Pro · $4.99/month';
+    proTag.hidden = !pro;
+    if (pro) {
+      const label = aiConnected ? 'Claude & ChatGPT · connected' : aiHintSeen ? 'Use in Claude & ChatGPT' : 'New: use your clips in Claude & ChatGPT';
+      planButton.className = 'ai-btn icon-action' + (aiConnected ? ' active' : '') + (!aiHintSeen ? ' has-ai-hint' : '');
+      planButton.innerHTML = AI_ICON + '<span class="cloud-status-dot" aria-hidden="true"></span>';
+      planButton.title = label; planButton.setAttribute('aria-label', label); planButton.setAttribute('data-tooltip', 'AI');
+    } else {
+      planButton.className = 'billing-plan-button'; planButton.textContent = 'Go Pro';
+      planButton.title = 'CacheTray Pro · $4.99/month'; planButton.setAttribute('aria-label', 'Go Pro');
+    }
   }
   const KEY_STORE = 'ct_billing_recovery_v1';
   const SAVED_STORE = 'ct_billing_key_saved_v1';
@@ -142,6 +157,7 @@
   }
   // ── AI connectors ──
   let aiState = null;
+  let aiPoll = null;
   function renderAi() {
     const pro = account?.plan === 'pro';
     byId('aiProOnly').hidden = pro;
@@ -169,7 +185,18 @@
     if (!result) return;
     byId('aiCode').textContent = result.code;
     byId('aiCodeBox').hidden = false;
-    aiCall({ type: 'AI_STATUS' });
+    const before = (await aiCall({ type: 'AI_STATUS' }))?.connections?.length || 0;
+    // Watch for the new connection so people know it worked; the code is single use.
+    clearInterval(aiPoll);
+    const until = Date.now() + 10 * 60 * 1000;
+    aiPoll = setInterval(async () => {
+      if (!overlay.classList.contains('open') || Date.now() > until) { clearInterval(aiPoll); return; }
+      const status = await aiCall({ type: 'AI_STATUS' });
+      if ((status?.connections?.length || 0) > before) {
+        clearInterval(aiPoll); byId('aiCodeBox').hidden = true;
+        byId('aiConnections').textContent = `✓ Connected to ${status.connections.at(-1).client}. Go back and ask about your clips.`;
+      }
+    }, 3000);
   };
   byId('aiCopyUrl').onclick = async () => {
     try { await navigator.clipboard.writeText(byId('aiUrl').value); byId('aiCopyUrl').textContent = 'Copied ✓'; }
@@ -241,6 +268,7 @@
   byId('billingPortal').onclick = () => action('portal', byId('billingPortal'));
   byId('billingRestore').onclick = () => action('restore', byId('billingRestore'));
   newsButton.onclick = () => { news.classList.add('open'); byId('newsClose').focus(); };
+  proTag.onclick = () => open();
   byId('newsTryAi').onclick = async () => { await byId('newsClose').onclick(); open(); };
   byId('newsClose').onclick = async () => {
     news.classList.remove('open'); newsButton.classList.remove('has-update');
@@ -258,6 +286,7 @@
     }
   });
   chrome.storage.onChanged.addListener((changes, area) => {
+    if (area === 'local' && changes.ct_ai_status_v1) { aiConnected = changes.ct_ai_status_v1.newValue?.connected === true; render(); }
     if (area === 'local' && changes.ct_phone_plan_v1?.newValue) {
       account = changes.ct_phone_plan_v1.newValue;
       render();

@@ -52,9 +52,9 @@ test('connect codes are single use, expire, need Pro, and are rate limited per I
   const { code } = await createConnectCode(e, 'ext-1');
   assert.match(code, /^[A-Z2-9]{4}-[A-Z2-9]{4}$/);
   assert.deepEqual(await redeemConnectCode(e, code.toLowerCase(), '1.1.1.1'), { senderId: 'ext-1' });
-  assert.match((await redeemConnectCode(e, code, '1.1.1.1')).error, /wrong or expired/);
+  assert.match((await redeemConnectCode(e, code, '1.1.1.1')).error, /wrong, expired or already used/);
   const second = await createConnectCode(e, 'ext-1', Date.now() - 11 * 60 * 1000);
-  assert.match((await redeemConnectCode(e, second.code, '1.1.1.1')).error, /wrong or expired/, 'expired');
+  assert.match((await redeemConnectCode(e, second.code, '1.1.1.1')).error, /wrong, expired or already used/, 'expired');
   for (let i = 0; i < 10; i++) await redeemConnectCode(e, 'ZZZZ-ZZZZ', '9.9.9.9');
   const fresh = await createConnectCode(e, 'ext-1');
   assert.match((await redeemConnectCode(e, fresh.code, '9.9.9.9')).error, /Too many/);

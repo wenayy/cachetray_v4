@@ -57,7 +57,7 @@ test('billing UI requires configured checkout and a saved key; copy feedback and
 test('new popup loads saved Pro and does not downgrade on an unavailable account response', async () => {
   const h = harness(true, { plan: 'pro', billing: { available: true } });
   await new Promise(resolve => setImmediate(resolve));
-  assert.equal(h.node('goProBtn').textContent, 'Pro ✓');
+  assert.match(h.node('goProBtn').className, /ai-btn/);
   assert.ok(h.messages.some(message => message.type === 'TRANSFER_DEVICES'));
 });
 
@@ -66,7 +66,7 @@ test('authoritative current plan replaces cached state, including a real downgra
   await new Promise(resolve => setImmediate(resolve));
   assert.equal(h.node('goProBtn').textContent, 'Go Pro');
   h.state.changed({ ct_phone_plan_v1: { newValue: { plan: 'pro' } } }, 'local');
-  assert.equal(h.node('goProBtn').textContent, 'Pro ✓');
+  assert.match(h.node('goProBtn').className, /ai-btn/);
 });
 
 test('release notes use three short feature cards with expandable details', () => {
