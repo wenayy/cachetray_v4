@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CacheTray connector developer guide</title>
+<meta name="claude:search" content="A developer guide to the CacheTray connector that lets Claude and ChatGPT read clips copied in Chrome. It maps the Cloudflare Worker, D1 database, KV and R2 storage, walks through the OAuth connect flow step by step, tours each source file, and lists the commands to run, test and deploy. Reads like an architecture handbook or onboarding doc.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&family=Overpass+Mono:wght@400;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fbfbf2,#0d1c24);--sea:light-dark(#bfe3ee,#123544);--ink:light-dark(#13242e,#e6eef0);--soft:light-dark(#4b5d66,#9fb4bc);--brown:light-dark(#a8551b,#e39a5e);--route:light-dark(#d6127e,#ff5cad);--panel:light-dark(#ffffff,#132a35);--line:light-dark(#d9d6c6,#24414e);--code:light-dark(#f1efe2,#0a161c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Overpass,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+h1{font-size:clamp(32px,5vw,50px);line-height:1.05;font-weight:800;margin:0 0 14px}
+h2{font-size:clamp(24px,3vw,32px);line-height:1.1;font-weight:800;margin:0 0 10px;padding-top:10px;border-top:3px solid var(--brown)}
+h3{font-size:18px;margin:0 0 6px}
+p{max-width:70ch;margin:0 0 12px}
+a{color:var(--route)}
+code,pre,.mono{font-family:"Overpass Mono",ui-monospace,Menlo,monospace}
+code{font-size:.9em;background:var(--code);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+pre{overflow-x:auto;background:var(--code);border:1px solid var(--line);border-radius:8px;padding:14px;font-size:13.5px;line-height:1.55;margin:0}
+pre code{background:none;padding:0}
+.hero{background:var(--sea)}
+.lead{font-size:18px;max-width:62ch}
+.todo{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px;margin-top:18px}
+.todo div{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.todo b{color:var(--route)}
+figure{margin:24px 0 0}
+figcaption{color:var(--soft);font-size:14px;margin-top:8px;max-width:80ch}
+svg{display:block;width:100%;height:auto}
+.mapbox{overflow-x:auto;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px}
+.mapbox svg{min-width:720px}
+nav.scroll{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);display:flex;gap:4px;padding:8px max(5vw,16px);white-space:nowrap}
+nav.scroll a{flex:none;color:var(--ink);text-decoration:none;padding:8px 12px;border-radius:999px;font-size:14px;font-weight:600}
+nav.scroll a:hover,nav.scroll a:focus-visible{background:var(--sea)}
+@media(max-width:900px){nav.scroll{position:static}}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px;margin-top:14px}
+th{text-align:left;font-weight:800;border-bottom:2px solid var(--ink);padding:8px 10px 8px 0}
+td{border-bottom:1px solid var(--line);padding:10px 10px 10px 0;vertical-align:top}
+td:first-child{font-weight:800;white-space:nowrap}
+.steps{list-style:none;padding:0;margin:16px 0 0;counter-reset:s}
+.steps li{counter-increment:s;display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.steps li::before{content:counter(s);width:36px;height:36px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-weight:800}
+.steps li.key::before{background:var(--route);color:#fff}
+.who{font-size:13px;font-weight:600;color:var(--brown)}
+.files{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px;margin-top:16px}
+.file{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px}
+.file .path{font-family:"Overpass Mono",monospace;font-weight:600;color:var(--route);overflow-wrap:anywhere}
+.file ul{margin:8px 0 0;padding-left:18px}
+.file li{margin:4px 0}
+.snip{margin-top:18px}
+.snip header{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px;flex-wrap:wrap}
+.snip header span{font-weight:700}
+button.copy{font:600 14px Overpass,sans-serif;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--ink);background:var(--panel);color:var(--ink);cursor:pointer}
+button.copy:focus-visible{outline:3px solid var(--route);outline-offset:2px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:24px}
+.note{border-left:4px solid var(--route);padding:4px 0 4px 14px;margin:16px 0}
+.off{color:var(--route);font-weight:800}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start;white-space:normal}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font-weight:400;color:var(--soft)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="band hero">
+<div class="wrap">
+<h1>How the CacheTray connector works</h1>
+<p class="lead">It's one new Cloudflare Worker, <code>cachetray-mcp</code>, at <b>mcp.cachetray.gitflex.lol</b>. It has two doors. The Chrome extension comes in through <code>/api/*</code> to upload clips. Claude and ChatGPT come in through <code>/mcp</code> to read them. An OAuth login in between connects the two, using a one-time code. It shares your existing D1 database with the billing Worker, so Pro status is read straight from your Dodo subscription rows.</p>
+<div class="todo">
+<div><b>Images are off right now.</b> R2 storage is turned off on the Cloudflare account (API error 10042). Text, links and code work. Images, and probably phone image sends too, wait until R2 is turned back on in the dashboard.</div>
+<div><b>Where the code lives:</b> <code>mcp-worker/</code> (server), <code>ai-connect.js</code> (extension sync), <code>billing-ui.js</code> (the panel), <code>transfer-worker/migrations/0007_ai_connectors.sql</code> (tables).</div>
+</div>
+<figure>
+<div class="mapbox">
+<svg viewBox="0 0 1000 560" role="img" aria-label="Architecture: the Chrome extension calls /api on the cachetray-mcp Worker; Claude and ChatGPT log in through OAuth and call /mcp; the Worker stores clips and codes in D1, OAuth grants in KV, images in R2 which is currently off; the existing billing Worker writes subscriptions into the same D1.">
+<defs>
+<marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker>
+<marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--route)"/></marker>
+</defs>
+<g font-family="Overpass,sans-serif" font-size="13" fill="currentColor" style="color:var(--ink)">
+<!-- worker -->
+<rect x="290" y="50" width="420" height="320" rx="14" fill="var(--sea)" stroke="currentColor" stroke-width="2"/>
+<text x="500" y="76" text-anchor="middle" font-weight="800" font-size="15">cachetray-mcp Worker</text>
+<text x="500" y="94" text-anchor="middle" font-size="12">mcp.cachetray.gitflex.lol · src/index.js</text>
+<rect x="310" y="108" width="380" height="62" rx="8" fill="var(--panel)" stroke="currentColor"/>
+<text x="500" y="133" text-anchor="middle" font-weight="800">OAuthProvider (library)</text>
+<text x="500" y="153" text-anchor="middle" font-size="12">/authorize · /token · /register · /.well-known/*</text>
+<rect x="310" y="196" width="170" height="64" rx="8" fill="var(--panel)" stroke="currentColor"/>
+<text x="395" y="223" text-anchor="middle" font-weight="800">/api/*</text>
+<text x="395" y="243" text-anchor="middle" font-size="12">extension door</text>
+<rect x="520" y="196" width="170" height="64" rx="8" fill="var(--panel)" stroke="var(--route)" stroke-width="2"/>
+<text x="605" y="223" text-anchor="middle" font-weight="800">/mcp</text>
+<text x="605" y="243" text-anchor="middle" font-size="12">AI door (needs token)</text>
+<rect x="310" y="288" width="380" height="62" rx="8" fill="var(--panel)" stroke="currentColor"/>
+<text x="500" y="313" text-anchor="middle" font-weight="800">src/core.js</text>
+<text x="500" y="333" text-anchor="middle" font-size="12">clips · connect codes · isPro · MCP tools</text>
+<line x1="395" y1="260" x2="395" y2="286" stroke="currentColor" marker-end="url(#ar)"/>
+<line x1="605" y1="260" x2="605" y2="286" stroke="currentColor" marker-end="url(#ar)"/>
+<!-- extension -->
+<rect x="20" y="160" width="210" height="130" rx="12" fill="var(--panel)" stroke="currentColor" stroke-width="2"/>
+<text x="125" y="190" text-anchor="middle" font-weight="800" font-size="15">Chrome extension</text>
+<text x="125" y="210" text-anchor="middle" font-size="12">CacheTray 1.9.0</text>
+<text x="125" y="240" text-anchor="middle" font-size="12">ai-connect.js</text>
+<text x="125" y="258" text-anchor="middle" font-size="12">billing-ui.js panel</text>
+<line x1="230" y1="228" x2="308" y2="228" stroke="currentColor" stroke-width="2" marker-end="url(#ar)"/>
+<text x="269" y="220" text-anchor="middle" font-size="11">sender token</text>
+<!-- AI apps -->
+<rect x="790" y="100" width="190" height="70" rx="12" fill="var(--panel)" stroke="currentColor" stroke-width="2"/>
+<text x="885" y="141" text-anchor="middle" font-weight="800" font-size="15">Claude</text>
+<rect x="790" y="230" width="190" height="70" rx="12" fill="var(--panel)" stroke="currentColor" stroke-width="2"/>
+<text x="885" y="271" text-anchor="middle" font-weight="800" font-size="15">ChatGPT</text>
+<line x1="790" y1="128" x2="692" y2="128" stroke="currentColor" marker-end="url(#ar)"/>
+<text x="741" y="120" text-anchor="middle" font-size="11">log in</text>
+<line x1="790" y1="152" x2="692" y2="212" stroke="var(--route)" stroke-width="2" marker-end="url(#arr)"/>
+<line x1="790" y1="262" x2="692" y2="238" stroke="var(--route)" stroke-width="2" marker-end="url(#arr)"/>
+<text x="755" y="214" text-anchor="middle" font-size="11" fill="var(--route)">tools/call</text>
+<line x1="790" y1="248" x2="692" y2="152" stroke="currentColor" stroke-dasharray="4 4" marker-end="url(#ar)"/>
+<!-- storage -->
+<rect x="290" y="440" width="200" height="96" rx="10" fill="var(--panel)" stroke="currentColor" stroke-width="2"/>
+<text x="390" y="466" text-anchor="middle" font-weight="800">D1 database</text>
+<text x="390" y="485" text-anchor="middle" font-size="12">cachetray-transfers</text>
+<text x="390" y="506" text-anchor="middle" font-size="12">ai_clips · ai_connect_codes</text>
+<text x="390" y="522" text-anchor="middle" font-size="12">billing_subscriptions · devices</text>
+<rect x="510" y="440" width="140" height="96" rx="10" fill="var(--panel)" stroke="currentColor" stroke-width="2"/>
+<text x="580" y="472" text-anchor="middle" font-weight="800">KV</text>
+<text x="580" y="492" text-anchor="middle" font-size="12">OAUTH_KV</text>
+<text x="580" y="512" text-anchor="middle" font-size="12">grants · tokens</text>
+<rect x="670" y="440" width="140" height="96" rx="10" fill="none" stroke="var(--route)" stroke-width="2" stroke-dasharray="6 5"/>
+<text x="740" y="472" text-anchor="middle" font-weight="800" fill="var(--route)">R2 (off)</text>
+<text x="740" y="492" text-anchor="middle" font-size="12">images</text>
+<text x="740" y="512" text-anchor="middle" font-size="12">ai/&lt;sender&gt;/&lt;clip&gt;</text>
+<line x1="390" y1="350" x2="390" y2="438" stroke="currentColor" stroke-width="2" marker-end="url(#ar)"/>
+<text x="398" y="400" font-size="11">SQL reads/writes</text>
+<line x1="580" y1="370" x2="580" y2="438" stroke="currentColor" stroke-width="2" marker-end="url(#ar)"/>
+<text x="588" y="410" font-size="11">OAuth state</text>
+<line x1="680" y1="350" x2="730" y2="438" stroke="var(--route)" stroke-dasharray="5 4" marker-end="url(#arr)"/>
+<!-- billing worker -->
+<rect x="20" y="440" width="220" height="96" rx="10" fill="var(--panel)" stroke="currentColor" stroke-width="2"/>
+<text x="130" y="470" text-anchor="middle" font-weight="800">cachetray-transfer-api</text>
+<text x="130" y="490" text-anchor="middle" font-size="12">existing Worker</text>
+<text x="130" y="510" text-anchor="middle" font-size="12">Dodo billing · phone transfers</text>
+<line x1="240" y1="488" x2="288" y2="488" stroke="currentColor" stroke-width="2" marker-end="url(#ar)"/>
+<text x="264" y="480" text-anchor="middle" font-size="11">writes</text>
+</g>
+</svg>
+</div>
+<figcaption>The pink path is what an AI app does on every question: call <code>/mcp</code> with its token. The dashed line from ChatGPT is the same OAuth login that Claude does. Nothing new touches the billing Worker; the connector only <em>reads</em> the subscription rows it writes.</figcaption>
+</figure>
+</div>
+</header>
+
+<nav class="scroll" aria-label="Sections">
+<a href="#cloudflare">Cloudflare pieces</a><a href="#connect">Connect flow</a><a href="#mcp">What MCP is</a><a href="#code">Code tour</a><a href="#data">Tables</a><a href="#security">Security</a><a href="#commands">Run &amp; deploy</a><a href="#r2">Turning images on</a><a href="#extend">Adding a tool</a>
+</nav>
+
+<main>
+<section class="band" id="cloudflare"><div class="wrap">
+<h2>Every Cloudflare piece is set in one file: wrangler.jsonc</h2>
+<p>A Worker is your server code. Cloudflare runs it close to the user, with no machine for you to manage. Everything else the Worker can use (database, key-value store, file storage, settings) is a <b>binding</b>. A binding is a name in <code>wrangler.jsonc</code> that shows up as <code>env.NAME</code> in your code. When you run <code>npx wrangler deploy</code>, Wrangler uploads the code and wires up those bindings.</p>
+<table class="stack">
+<thead><tr><th>Piece</th><th>What it is</th><th>What CacheTray uses it for</th><th>In code</th></tr></thead>
+<tbody id="cf"></tbody>
+</table>
+<div class="snip">
+<header><span>mcp-worker/wrangler.jsonc</span><button class="copy" type="button" data-for="wr">Copy</button></header>
+<pre id="wr"><code>{
+  "name": "cachetray-mcp",                      // Worker name in the dashboard
+  "main": "src/index.js",                       // entry file
+  "compatibility_date": "2026-09-01",
+  "routes": [{ "pattern": "mcp.cachetray.gitflex.lol", "custom_domain": true }],
+  "workers_dev": false,                         // no *.workers.dev URL
+  "vars": {
+    "DODO_MODE": "live",                        // which subscription rows count as Pro
+    "DODO_PRODUCT_ID": "pdt_0Np9oDMbAPR3D75QQMagd",
+    "PUBLIC_ORIGIN": "https://mcp.cachetray.gitflex.lol",
+    "EXTENSION_ORIGIN": "chrome-extension://pgohpbolcaaoenhaapkikmheckannlpn"
+  },
+  "d1_databases": [{ "binding": "DB", "database_name": "cachetray-transfers", ... }],
+  // "r2_buckets": [{ "binding": "OBJECTS", "bucket_name": "cachetray-transfers" }],
+  "kv_namespaces": [{ "binding": "OAUTH_KV", "id": "57c2dca5..." }],
+  "triggers": { "crons": ["17 * * * *"] }       // hourly cleanup, minute 17
+}</code></pre>
+</div>
+</div></section>
+
+<section class="band" id="connect" style="background:var(--sea)"><div class="wrap">
+<h2>Connecting is standard OAuth, except the "password" is a code from the extension</h2>
+<p>CacheTray has no accounts. Each browser install has a random <b>sender ID</b> and a secret <b>sender token</b>; the phone feature already set these up. So the login page can't ask for an email and password. It asks for an 8-letter code that only your extension can create, and that code tells the Worker which sender ID the AI app should get. Pink steps are the ones you see.</p>
+<ol class="steps" id="steps"></ol>
+</div></section>
+
+<section class="band" id="mcp"><div class="wrap">
+<h2>MCP is JSON over HTTP POST: the AI asks for the tool list, then calls tools</h2>
+<div class="two">
+<div>
+<p>MCP (Model Context Protocol) is the shared format Claude and ChatGPT use to call outside tools. Each message is <b>JSON-RPC 2.0</b>: a <code>method</code>, some <code>params</code>, and an <code>id</code> to match the answer to. Our server is <b>stateless</b>: each POST is answered on its own, with no session or stream to keep open. That's why it fits a Worker so well.</p>
+<p>A conversation has three calls:</p>
+<ul>
+<li><code>initialize</code>: "hi, which protocol version?" The answer includes the server name and instructions.</li>
+<li><code>tools/list</code>: returns the 5 tools, each with a JSON Schema for its arguments and annotations such as <code>readOnlyHint</code> (ChatGPT requires these to be explicit).</li>
+<li><code>tools/call</code>: runs one tool. Every call checks Pro first.</li>
+</ul>
+<p>The model reads the tool <i>descriptions</i> to decide when to call them, so writing good descriptions matters as much as the code.</p>
+</div>
+<div>
+<div class="snip" style="margin-top:0">
+<header><span>Claude asks</span><button class="copy" type="button" data-for="req">Copy</button></header>
+<pre id="req"><code>POST /mcp
+Authorization: Bearer &lt;access token&gt;
+
+{ "jsonrpc": "2.0", "id": 4, "method": "tools/call",
+  "params": { "name": "search_clips",
+              "arguments": { "query": "webhook" } } }</code></pre>
+</div>
+<div class="snip">
+<header><span>The Worker answers</span><button class="copy" type="button" data-for="res">Copy</button></header>
+<pre id="res"><code>{ "jsonrpc": "2.0", "id": 4, "result": {
+    "content": [{ "type": "text", "text": "1 clip ..." }],
+    "structuredContent": { "clips": [
+      { "id": "l1", "type": "link", "title": "Dodo webhook docs",
+        "url": "https://docs.dodopayments.com/webhooks" } ] } } }</code></pre>
+</div>
+</div>
+</div>
+<table class="stack">
+<thead><tr><th>Tool</th><th>Reads or writes</th><th>What it does</th></tr></thead>
+<tbody id="tools"></tbody>
+</table>
+</div></section>
+
+<section class="band" id="code" style="background:var(--sea)"><div class="wrap">
+<h2>Six files hold all the new logic; core.js has no Cloudflare-specific code</h2>
+<p><code>core.js</code> takes <code>env</code> as a plain object, so tests can pass in a fake one: real SQLite from Node plus a Map standing in for R2. <code>index.js</code> handles HTTP, OAuth and HTML pages. Keep the logic in core and the plumbing in index.</p>
+<div class="files" id="files"></div>
+<div class="snip">
+<header><span>index.js: how the OAuth library wraps everything</span><button class="copy" type="button" data-for="s1">Copy</button></header>
+<pre id="s1"><code>new OAuthProvider({
+  apiRoute: '/mcp',            // requests here need a valid access token ...
+  apiHandler: mcpHandler,      // ... then run this, with ctx.props.senderId filled in
+  defaultHandler: appHandler,  // everything else: /authorize page, /api/*, landing page
+  authorizeEndpoint: '/authorize', tokenEndpoint: '/token',
+  clientRegistrationEndpoint: '/register',   // Claude registers itself here
+  clientIdMetadataDocumentEnabled: true,     // ChatGPT uses a URL as its client_id
+  scopesSupported: ['clips'], accessTokenTTL: 3600,
+});
+
+const mcpHandler = { async fetch(request, env, ctx) {
+  if (!ctx.props?.senderId || !ctx.auth?.scope?.includes('clips')) return fail('Forbidden', 403);
+  return handleMcp(request, env, ctx.props.senderId);   // every query is scoped to this sender
+} };</code></pre>
+</div>
+<div class="snip">
+<header><span>core.js: the Pro check, the same rule billing.js uses</span><button class="copy" type="button" data-for="s2">Copy</button></header>
+<pre id="s2"><code>export async function isPro(env, senderId, now = Date.now()) {
+  const sub = await env.DB.prepare(`SELECT status, valid_until FROM billing_subscriptions
+    WHERE sender_id = ? AND billing_mode = ? AND product_id = ? ORDER BY event_at DESC LIMIT 1`)
+    .bind(senderId, env.DODO_MODE, env.DODO_PRODUCT_ID).first();
+  if (sub) return sub.status === 'active' &amp;&amp; sub.valid_until &gt; now;
+  ...
+}</code></pre>
+</div>
+</div></section>
+
+<section class="band" id="data"><div class="wrap">
+<h2>Three new tables, added by migration 0007; nothing existing was changed</h2>
+<p>D1 is SQLite. Migrations are numbered <code>.sql</code> files in <code>transfer-worker/migrations/</code>. Wrangler remembers which ones have run and applies only new ones. Both Workers use the same database, so the migration lives with the older Worker.</p>
+<table class="stack">
+<thead><tr><th>Table</th><th>One row is</th><th>Key columns</th><th>Removed when</th></tr></thead>
+<tbody id="tables"></tbody>
+</table>
+<p class="note">OAuth grants and tokens are <b>not</b> in D1. The OAuth library keeps them in KV (<code>OAUTH_KV</code>) and stores only hashes of tokens. "Disconnect" in the extension calls <code>listUserGrants</code> and <code>revokeGrant</code> on it.</p>
+</div></section>
+
+<section class="band" id="security" style="background:var(--sea)"><div class="wrap">
+<h2>Each door checks a different secret, and every query is scoped to one sender</h2>
+<table class="stack">
+<thead><tr><th>Risk</th><th>What stops it</th><th>Where</th></tr></thead>
+<tbody id="sec"></tbody>
+</table>
+</div></section>
+
+<section class="band" id="commands"><div class="wrap">
+<h2>Run it locally, test it, ship it</h2>
+<p>All from <code>mcp-worker/</code> unless noted. Wrangler uses the Cloudflare login on your Mac (<code>npx wrangler login</code> if it ever asks).</p>
+<div class="two" id="cmds"></div>
+</div></section>
+
+<section class="band" id="r2" style="background:var(--sea)"><div class="wrap">
+<h2>Turning images on is one dashboard step and two lines</h2>
+<p>Cloudflare answers every R2 request on the account with <span class="off">"Please enable R2 through the Cloudflare Dashboard" (10042)</span>, even a plain bucket list. Your <code>cachetray-transfer-api</code> Worker was deployed in October with an R2 binding, so R2 used to work. Its subscription is off now, often after a payment-method or billing problem. Until it's back, the connector runs without images: <code>putImage</code> returns 503, the extension skips the image and tries again on a later sync, and <code>get_image</code> tells the AI that images are unavailable.</p>
+<ol class="steps" id="r2steps"></ol>
+</div></section>
+
+<section class="band" id="extend"><div class="wrap">
+<h2>Adding a tool touches only core.js</h2>
+<ol class="steps" id="addtool"></ol>
+</div></section>
+</main>
+
+<footer class="band" style="border-top:1px solid var(--line)"><div class="wrap"><p style="color:var(--soft);font-size:14px">Repo: <a href="https://github.com/wenayy/cachetray_v4">github.com/wenayy/cachetray_v4</a>, commit 6e8fffa and later. CHANGELOG.md has the release notes and deploy table.</p></div></footer>
+
+<script>
+{
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fill=(id,html)=>{document.getElementById(id).innerHTML=html};
+const row=cells=>'<tr>'+cells.map(c=>'<td>'+c+'</td>').join('')+'</tr>';
+
+fill('cf',[
+['Worker','JavaScript that runs on each request, at Cloudflare\'s edge','The whole connector: <code>cachetray-mcp</code>','<code>export default { fetch, scheduled }</code>'],
+['Custom domain','A hostname on a zone you own, pointed at a Worker. Cloudflare creates DNS and the HTTPS certificate (took about a minute here)','mcp.cachetray.gitflex.lol, on your gitflex.lol zone','<code>routes[].custom_domain</code>'],
+['D1','Serverless SQLite. Called with SQL through <code>prepare().bind().first()/all()/run()</code>','Clips, connect codes, rate limits. Reads <code>devices</code> and <code>billing_subscriptions</code> written by the other Worker','<code>env.DB</code>'],
+['KV','Key-value store, fast reads, eventually consistent','The OAuth library\'s clients, grants and hashed tokens','<code>env.OAUTH_KV</code>'],
+['R2','S3-style file storage, no egress fees','Screenshots that Claude can view. <span class="off">Off on the account right now</span>','<code>env.OBJECTS</code>'],
+['Vars','Plain settings, visible in the dashboard. Not for secrets','Live vs test Dodo mode, product ID, public URL, extension origin','<code>env.DODO_MODE</code> etc.'],
+['Cron trigger','Runs <code>scheduled()</code> on a timetable','Every hour at :17, deletes expired clips, images and codes','<code>triggers.crons</code>'],
+['.dev.vars','Local-only overrides for <code>wrangler dev</code>; git-ignored','Sets <code>PUBLIC_ORIGIN=http://localhost:8799</code> so OAuth works on your machine','file in mcp-worker/']
+].map(row).join(''));
+
+fill('steps',[
+['You','In the extension: Go Pro → Use in Claude &amp; ChatGPT → turn on sync. <code>ai-connect.js</code> starts uploading clips from the last 7 days to <code>POST /api/clips</code>, signed with the sender token.',1],
+['You','Click <b>Get connect code</b>. The Worker makes a random 8-letter code such as <code>BJCY-BQSU</code>, stores its SHA-256 hash with your sender ID in <code>ai_connect_codes</code> (expires in 10 minutes), and shows it once.',1],
+['You','In Claude (Settings → Connectors) or ChatGPT (Plugins → Add custom MCP server), paste <code>https://mcp.cachetray.gitflex.lol/mcp</code>.',1],
+['Claude → Worker','It calls <code>/mcp</code> with no token and gets <b>401</b>. The <code>WWW-Authenticate</code> header points to <code>/.well-known/oauth-protected-resource/mcp</code>.',0],
+['Claude → Worker','It reads that file and then <code>/.well-known/oauth-authorization-server</code>, which list where to log in, where to get tokens, and that PKCE S256 is required.',0],
+['Claude → Worker','Claude registers itself at <code>/register</code> (dynamic client registration). ChatGPT skips this: its <code>client_id</code> is a URL (<code>chatgpt.com/oauth/client.json</code>) that the library fetches.',0],
+['Browser → Worker','A login window opens <code>/authorize?client_id=…&amp;code_challenge=…</code>. Our <code>authorize()</code> function draws the "Connect Claude to CacheTray" page.',0],
+['You','Type the code. <code>redeemConnectCode()</code> hashes it, finds the row, deletes it (single use), checks Pro, and returns your sender ID. Ten wrong codes from one IP block that IP for an hour.',1],
+['Worker → Claude','<code>completeAuthorization({ userId: senderId, props: { senderId } })</code> saves a grant in KV and redirects back with a short-lived <code>code</code>, the <code>state</code>, and <code>iss</code> (the issuer, which ChatGPT checks).',0],
+['Claude → Worker','Claude swaps that code plus its PKCE verifier at <code>/token</code> for an access token (1 hour) and a refresh token.',0],
+['Claude → Worker','From now on every question that needs your clips is a <code>POST /mcp</code> with <code>Authorization: Bearer …</code>. The library checks the token and hands <code>ctx.props.senderId</code> to our code.',0]
+].map(([w,t,k])=>`<li class="${k?'key':''}"><div><div class="who">${w}</div>${t}</div></li>`).join(''));
+
+fill('tools',[
+['list_recent_clips','read','Newest clips, optionally only one type (image, link, text, code, task). Up to 50.'],
+['search_clips','read','Word search over text, title and URL. LIKE with % and _ escaped so the query can\'t act as a wildcard.'],
+['get_clip','read','One clip in full, for example the whole code snippet.'],
+['get_image','read','Returns the screenshot as MCP image content (base64) so the model can see it. Needs R2.'],
+['save_to_cachetray','write','The AI saves text or a link into your inbox. Stored with <code>origin=\'ai\'</code>; the extension pulls these in on its next sync.']
+].map(r=>row(r.map((c,i)=>i===0?`<code>${c}</code>`:c))).join(''));
+
+fill('files',[
+['mcp-worker/src/index.js','177 lines','HTTP entry point',['OAuthProvider setup, built per <code>PUBLIC_ORIGIN</code> so localhost and production share code','<code>authorize()</code>: consent page plus code check','<code>extensionApi()</code>: /api/status, connect-code, clips, image upload, delete, from-ai, disconnect','<code>cors()</code>: only your extension\'s origin may call /api','<code>scheduled()</code>: hourly cleanup']],
+['mcp-worker/src/core.js','322 lines','All the logic, testable in Node',['<code>authenticateExtension</code>: sha256(token) against <code>devices.token_hash</code>','<code>isPro</code>, <code>createConnectCode</code>, <code>redeemConnectCode</code>','<code>upsertClips</code>, <code>listClips</code>, <code>getClip</code>, <code>putImage</code>, <code>deleteClips</code>, <code>cleanupExpired</code>','<code>TOOLS</code>, <code>callTool</code>, <code>handleMcp</code>: the MCP protocol']],
+['ai-connect.js','147 lines','Extension background sync',['<code>toClips()</code>: last 7 days, newest 300, runs the password/secret filter again','Uploads only clips whose signature changed; deletes cloud copies of clips you removed','Pulls clips the AI saved into your inbox','Runs 4 s after any change and every 5 minutes']],
+['billing-ui.js + popup.css','panel','"Use in Claude &amp; ChatGPT" in the Pro window',['Sync switch, Get connect code, connector URL with Copy','Lists connected apps','"Disconnect all and delete cloud copy"']],
+['background.js','4 small edits','Wiring',['Loads <code>ai-connect.js</code> with <code>importScripts</code>','AI_STATUS / AI_SET_SYNC / AI_CONNECT_CODE / AI_DISCONNECT messages, accepted only from CacheTray pages','<code>addFromAi</code>: saves AI clips through the normal note pipeline']],
+['mcp-worker/test/core.test.js','9 tests','Runs the real migrations in Node SQLite',['Auth, Pro, codes (single use, expiry, rate limit)','Clip isolation between users, expiry, search','MCP protocol, annotations, no-R2 mode']]
+].map(([p,n,r,l])=>`<div class="file"><div class="path">${p}</div><div class="who">${n} · ${r}</div><ul>${l.map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join(''));
+
+fill('tables',[
+['ai_clips','One copied item of one install','<code>(sender_id, id)</code> key, type, title, text, url, image_key, origin (extension or ai), expires_at','7 days after copying, or past the 500 newest, or on disconnect'],
+['ai_connect_codes','One pending connect code','code_hash (SHA-256), sender_id, expires_at','On use, or after 10 minutes'],
+['ai_connect_attempts','Wrong codes from one IP','ip, failures, window_start','The window resets after an hour']
+].map(row).join(''));
+
+fill('sec',[
+['Someone guesses a connect code','32^8 ≈ 1 trillion codes, 10 minutes, single use, 10 wrong tries per IP per hour','<code>redeemConnectCode</code>'],
+['A database leak shows codes or tokens','Only SHA-256 hashes are stored: sender tokens, connect codes, and (in the library) OAuth tokens','core.js, library'],
+['One user reads another\'s clips','Every query has <code>WHERE sender_id = ?</code>, and the sender ID comes from the token, never from the request body','core.js'],
+['Pro lapses but the AI keeps reading','<code>callTool</code> runs <code>isPro</code> on every call','core.js'],
+['Passwords or keys reach the cloud','<code>sensitive.js</code> runs at capture and again in <code>toClips()</code> before upload','ai-connect.js'],
+['A login code is stolen in transit','PKCE S256 required; redirect must match the registered URI; RFC 9207 <code>iss</code> sent back','OAuthProvider'],
+['A web page calls /api','CORS allows only <code>chrome-extension://pgohpbolc…</code>, and the sender token is still required','index.js <code>cors()</code>'],
+['The consent page is framed or injected','CSP <code>default-src \'none\'</code>, <code>X-Frame-Options: DENY</code>, and all text is HTML-escaped','index.js <code>PAGE_HEADERS</code>']
+].map(row).join(''));
+
+fill('cmds',[
+['Install once','npm ci'],
+['Unit tests (9)','npm test'],
+['Create the local database (run from transfer-worker/)','npx wrangler d1 migrations apply cachetray-transfers --local --persist-to ../mcp-worker/.wrangler/state'],
+['Run locally on http://localhost:8799','npx wrangler dev --port 8799 --persist-to .wrangler/state'],
+['Apply a new migration to the live database (run from transfer-worker/)','npx wrangler d1 migrations list cachetray-transfers --remote\nnpx wrangler d1 migrations apply cachetray-transfers --remote'],
+['Deploy to mcp.cachetray.gitflex.lol','npx wrangler deploy'],
+['Watch live logs','npx wrangler tail cachetray-mcp'],
+['Roll back to the previous version','npx wrangler deployments list\nnpx wrangler rollback'],
+['Check it\'s up (should print 401)','curl -s -o /dev/null -w "%{http_code}\\n" -X POST https://mcp.cachetray.gitflex.lol/mcp'],
+['Build the extension zip (repo root)','node scripts/package-extension.cjs']
+].map(([t,c],i)=>`<div class="snip" style="margin-top:0"><header><span>${esc(t)}</span><button class="copy" type="button" data-for="c${i}">Copy</button></header><pre id="c${i}"><code>${esc(c)}</code></pre></div>`).join(''));
+
+fill('r2steps',[
+['You','Cloudflare dashboard → R2 Object Storage. If it asks you to subscribe or enable R2 (the free tier is 10 GB), confirm and check the account\'s payment method.'],
+['Check','<code>npx wrangler r2 bucket list</code> should list <code>cachetray-transfers</code> with no error.'],
+['Code','In <code>mcp-worker/wrangler.jsonc</code>, remove the <code>//</code> in front of the <code>r2_buckets</code> line, then run <code>npx wrangler deploy</code>.'],
+['Nothing else','The extension already retries image uploads that got 503, so screenshots appear on the next sync with no new release.']
+].map(([w,t])=>`<li><div><div class="who">${w}</div>${t}</div></li>`).join(''));
+
+fill('addtool',[
+['core.js','Add an object to <code>TOOLS</code>: <code>name</code>, <code>title</code>, a <code>description</code> written for the model, an <code>inputSchema</code>, and <code>annotations</code> with explicit <code>readOnlyHint</code>, <code>destructiveHint</code> and <code>openWorldHint</code>.'],
+['core.js','Add a <code>case</code> for it in <code>callTool()</code>. Use the <code>senderId</code> argument in every query; never take it from the tool arguments.'],
+['test','Add a test to <code>test/core.test.js</code> and run <code>npm test</code>.'],
+['deploy','<code>npx wrangler deploy</code>. Claude and ChatGPT read <code>tools/list</code> again when they reconnect; in ChatGPT you may need to refresh the connector.']
+].map(([w,t])=>`<li><div><div class="who">${w}</div>${t}</div></li>`).join(''));
+
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('button.copy'); if(!b) return;
+  const text=document.getElementById(b.dataset.for).textContent;
+  try{await navigator.clipboard.writeText(text);b.textContent='Copied';}catch(_){b.textContent='Select and copy';}
+  setTimeout(()=>{b.textContent='Copy'},1600);
+});
+}
+</script>
+</body>
+</html>
