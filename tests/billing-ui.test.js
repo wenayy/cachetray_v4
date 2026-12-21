@@ -10,8 +10,8 @@ function harness(available = false, cached = null, authoritative = null, opts = 
     if (!nodes.has(id)) {
       const classes = new Set();
       nodes.set(id, { children: [], value: '', checked: false, hidden: false, disabled: false,
-        classList: { add: x => classes.add(x), remove: x => classes.delete(x), contains: x => classes.has(x) },
-        setAttribute() {}, focus() {}, click() { return this.onclick?.(); },
+        classList: { add: x => classes.add(x), remove: x => classes.delete(x), contains: x => classes.has(x), toggle: (x, on) => (on ? classes.add(x) : classes.delete(x)) },
+        setAttribute() {}, focus() {}, after() {}, click() { return this.onclick?.(); },
         append(...children) { this.children.push(...children); }, appendChild(child) { this.children.push(child); } });
     }
     return nodes.get(id);

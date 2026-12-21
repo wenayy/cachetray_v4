@@ -179,7 +179,8 @@ export async function cleanupExpired(env, now = Date.now()) {
 }
 
 // ── MCP (JSON-RPC 2.0 over Streamable HTTP, stateless, JSON responses) ──────
-export const SERVER_INFO = { name: 'cachetray', title: 'CacheTray', version: '1.0.0' };
+export const SERVER_INFO = { name: 'cachetray', title: 'CacheTray', version: '1.0.0', websiteUrl: 'https://cachetray.gitflex.lol',
+  icons: [{ src: 'https://mcp.cachetray.gitflex.lol/icon.png', mimeType: 'image/png', sizes: ['128x128'] }] };
 const PROTOCOL_VERSIONS = ['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05'];
 const INSTRUCTIONS = 'CacheTray holds what the user copied in Chrome in the last 7 days: screenshots, links, text and code. ' +
   'Use list_recent_clips or search_clips to find items, get_clip for full text, and get_image to see a screenshot.';

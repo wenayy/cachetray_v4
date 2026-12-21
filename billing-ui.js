@@ -7,14 +7,15 @@
   overlay.innerHTML = `<div class="modal billing-modal billing-compact" role="dialog" aria-modal="true" aria-labelledby="billingTitle">
     <div class="billing-heading"><div class="modal-title" id="billingTitle">CacheTray Pro</div><button id="billingClose" type="button" class="modal-btn cancel">Close</button></div>
     <div class="billing-scroll">
-    <p class="billing-pitch">Saving clips in Chrome is <b>free and unlimited</b>. Pro is only for <b>sending things to your phone</b>: no daily limit on screenshots, more clips on your phone, and a second phone.</p>
+    <p class="billing-pitch">Saving clips in Chrome is <b>free and unlimited</b>. Pro sends <b>more to your phone</b> and lets <b>Claude &amp; ChatGPT</b> use what you copied.</p>
     <div class="billing-price"><strong>$4.99</strong><span>/ month USD</span></div>
     <p class="billing-price-note">Plus applicable taxes · cancel anytime</p>
     <p id="billingPlanSummary" class="billing-summary" role="status">Checking your plan…</p>
-    <table class="billing-comparison" aria-label="What you can send to your phone on Free and Pro"><thead><tr><th scope="col">Sent to your phone</th><th scope="col">Free</th><th scope="col">Pro</th></tr></thead><tbody>
+    <table class="billing-comparison" aria-label="What Free and Pro include"><thead><tr><th scope="col">What you get</th><th scope="col">Free</th><th scope="col">Pro</th></tr></thead><tbody>
       <tr><th scope="row">Screenshots &amp; images</th><td><b>5</b><small>per day</small></td><td><b id="billingProImages">50</b><small>at a time · no daily limit</small></td></tr>
       <tr><th scope="row">Text, links &amp; code</th><td><b>20</b><small>of each type</small></td><td><b id="billingProClips">100</b><small>of each type</small></td></tr>
       <tr><th scope="row">Phones</th><td><b>1</b><small>connected</small></td><td><b id="billingProPhones">2</b><small>connected</small></td></tr>
+      <tr><th scope="row">Claude &amp; ChatGPT</th><td><b>–</b><small>not included</small></td><td><b>✓</b><small>ask about your clips</small></td></tr>
     </tbody></table>
     <p class="billing-table-note">On both plans, things sent to your phone clear after 24 hours.</p>
     <section id="billingRecovery" class="billing-recovery-card" hidden aria-labelledby="billingKeyTitle">
@@ -57,13 +58,14 @@
   const news = document.createElement('div'); news.className = 'modal-overlay';
   news.innerHTML = `<div class="modal billing-modal release-modal" role="dialog" aria-modal="true" aria-labelledby="newsTitle">
     <div class="release-version">WHAT’S NEW · ${version}</div>
-    <div class="modal-title" id="newsTitle">Select it. Save it.</div>
+    <div class="modal-title" id="newsTitle">Your clips, now in Claude &amp; ChatGPT</div>
     <div class="release-features">
-      <div class="release-feature"><span class="release-icon" aria-hidden="true">▧</span><div><strong>See it. Share it.</strong><p>Send an image, preview it, then share or download on your phone.</p></div></div>
-      <div class="release-feature"><span class="release-icon" aria-hidden="true">⇄</span><div><strong>Pick up where you left off</strong><p>Your text, links, code &amp; tasks sync into easy-to-find categories.</p></div></div>
-      <div class="release-feature"><span class="release-icon" aria-hidden="true">⌁</span><div><strong>Select, then paste</strong><p>Highlight webpage text to copy it and save it. Available for everyone. Pause capture anytime.</p></div></div>
+      <div class="release-feature"><span class="release-icon" aria-hidden="true">✦</span><div><strong>Ask Claude &amp; ChatGPT about your clips <em class="release-tag">Pro</em></strong><p>Connect once with a code, then ask “show my last screenshot”, “find the link I saved about pricing” or “save this to CacheTray”. Go Pro → <b>Use in Claude &amp; ChatGPT</b>.</p></div></div>
+      <div class="release-feature"><span class="release-icon" aria-hidden="true">▧</span><div><strong>Your clips on your phone</strong><p>Scan the QR code with your phone to get your images, text, links and code there. Share or download in one tap.</p></div></div>
+      <div class="release-feature"><span class="release-icon" aria-hidden="true">⌁</span><div><strong>Select, then paste</strong><p>Highlight text on any page to copy and save it. Passwords and keys are never saved.</p></div></div>
     </div>
-    <div class="release-pro"><strong>Pro: send more to your phone <span>$4.99/month</span></strong><div class="release-stats"><span><b>50</b>images / phone</span><span><b>100</b>clips / category</span><span><b>2</b>paired phones</span></div></div>
+    <div class="release-pro"><strong>Pro <span>$4.99/month</span></strong><div class="release-stats"><span><b>50</b>images / phone</span><span><b>2</b>paired phones</span><span><b>AI</b>Claude &amp; ChatGPT</span></div></div>
+    <div class="modal-actions" style="justify-content:flex-start;margin:4px 0 8px"><button id="newsTryAi" type="button" class="modal-btn cloud-primary">Use in Claude &amp; ChatGPT</button></div>
     <details class="release-details"><summary>Free limits &amp; phone app</summary><p>Free: 5 image sends per rolling 24 hours, 20 clips per category &amp; 1 phone. Deleting images doesn’t reset sends.</p><p>Phone content expires after 24 hours on both plans. Your local extension clips are separate.</p><p>Install the phone app at <a href="https://cachetray.gitflex.lol/received.html#install" target="_blank" rel="noopener noreferrer">cachetray.gitflex.lol ↗</a>. Pro price is USD, plus applicable taxes.</p></details>
     <div class="modal-actions"><button id="newsClose" type="button" class="modal-btn">Got it</button></div></div>`;
   document.body.appendChild(news);
@@ -76,6 +78,8 @@
   if (!planButton.parentElement) bar?.append(planButton);
   bar?.append(newsButton);
   let account = null;
+  let aiHintSeen = true;
+  chrome.storage.local.get('ct_ai_hint_seen_v1').then(s => { aiHintSeen = s.ct_ai_hint_seen_v1 === true; render(); }).catch(() => {});
   let busy = false;
   async function call(message) {
     const result = await chrome.runtime.sendMessage(message);
@@ -111,6 +115,9 @@
     byId('billingCheckout').disabled = busy || !available || !saved;
     byId('billingPortal').hidden = !account?.billing?.hasSubscription;
     planButton.textContent = pro ? 'Pro ✓' : 'Go Pro';
+    // Tell Pro users the AI connector exists until they have opened it once.
+    planButton.classList.toggle('has-ai-hint', pro && !aiHintSeen);
+    planButton.title = pro ? (aiHintSeen ? 'CacheTray Pro' : 'New: use your clips in Claude & ChatGPT') : 'CacheTray Pro · $4.99/month';
   }
   const KEY_STORE = 'ct_billing_recovery_v1';
   const SAVED_STORE = 'ct_billing_key_saved_v1';
@@ -189,7 +196,12 @@
     render();
     try { await load(); } catch (error) { byId('billingError').textContent = error.message; }
     renderAi();
-    if (account?.plan === 'pro') aiCall({ type: 'AI_STATUS' });
+    if (account?.plan === 'pro') {
+      aiCall({ type: 'AI_STATUS' });
+      // Pro users came here for the extras: show the AI section first.
+      byId('billingPlanSummary').after(byId('aiSection'));
+      if (!aiHintSeen) { aiHintSeen = true; chrome.storage.local.set({ ct_ai_hint_seen_v1: true }).catch(() => {}); render(); }
+    }
   }
   const close = () => { overlay.classList.remove('open'); planButton.focus(); };
   planButton.onclick = open;
@@ -229,6 +241,7 @@
   byId('billingPortal').onclick = () => action('portal', byId('billingPortal'));
   byId('billingRestore').onclick = () => action('restore', byId('billingRestore'));
   newsButton.onclick = () => { news.classList.add('open'); byId('newsClose').focus(); };
+  byId('newsTryAi').onclick = async () => { await byId('newsClose').onclick(); open(); };
   byId('newsClose').onclick = async () => {
     news.classList.remove('open'); newsButton.classList.remove('has-update');
     await chrome.storage.local.set({ ct_release_seen: version });

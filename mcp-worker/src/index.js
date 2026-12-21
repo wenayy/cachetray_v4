@@ -8,17 +8,19 @@ import {
   json, fail, authenticateExtension, isPro, createConnectCode, redeemConnectCode,
   upsertClips, putImage, deleteClips, listClips, handleMcp, cleanupExpired, RETENTION_MS
 } from './core.js';
+import { ICON_PNG_BASE64 } from './icon.js';
+const ICON = Uint8Array.from(atob(ICON_PNG_BASE64), c => c.charCodeAt(0));
 
 const SCOPE = 'clips';
 const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 const PAGE_HEADERS = {
   'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'X-Frame-Options': 'DENY',
-  'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'; img-src https://cachetray.gitflex.lol; form-action 'self' https:; frame-ancestors 'none'",
+  'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'; img-src 'self' https://cachetray.gitflex.lol; form-action 'self' https:; frame-ancestors 'none'",
   'Referrer-Policy': 'no-referrer', 'X-Content-Type-Options': 'nosniff'
 };
 const page = (title, body, status = 200) => new Response(`<!doctype html><html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1"><title>${escapeHtml(title)}</title><style>
+<meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" type="image/png" href="/icon.png"><title>${escapeHtml(title)}</title><style>
 body{margin:0;background:#141414;color:#eee;font:16px/1.5 system-ui,-apple-system,sans-serif;display:grid;place-items:center;min-height:100vh}
 main{max-width:440px;padding:32px 24px}h1{font-size:22px;margin:12px 0}p,li{color:#bbb}b{color:#c8f060}
 input{width:100%;box-sizing:border-box;font:600 24px ui-monospace,monospace;letter-spacing:4px;text-align:center;padding:12px;border-radius:10px;border:1px solid #555;background:#1e1e1e;color:#fff;text-transform:uppercase}
@@ -122,6 +124,9 @@ const appHandler = {
   async fetch(request, env) {
     const url = new URL(request.url);
     try {
+      if (['/favicon.ico', '/favicon.png', '/icon.png', '/apple-touch-icon.png'].includes(url.pathname)) {
+        return new Response(ICON, { headers: { 'Content-Type': 'image/png', 'Cache-Control': 'public, max-age=86400' } });
+      }
       if (url.pathname === '/authorize') return await authorize(request, env);
       if (url.pathname.startsWith('/api/')) {
         if (request.method === 'OPTIONS') return cors(new Response(null, { status: 204 }), request, env);

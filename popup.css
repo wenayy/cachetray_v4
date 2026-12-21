@@ -2632,3 +2632,6 @@ html.light .grid-card.selected {
 .billing-ai-code { margin-top: 10px; }
 .billing-ai-code-value { font: 700 22px ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: 3px; color: var(--lime); text-align: center; padding: 8px; border: 1px dashed var(--lime); border-radius: 8px; }
 .billing-modal [hidden] { display: none !important; }
+.billing-plan-button.has-ai-hint { position: relative; }
+.billing-plan-button.has-ai-hint::after { content: ''; position: absolute; top: -3px; right: -3px; width: 9px; height: 9px; border-radius: 50%; background: var(--lime); box-shadow: 0 0 0 2px var(--bg, #111); }
+.release-tag { font-style: normal; font-size: 10px; padding: 1px 6px; margin-left: 4px; border-radius: 999px; background: var(--lime); color: #111; vertical-align: middle; }
