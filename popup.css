@@ -2644,3 +2644,11 @@ html.light .grid-card.selected {
 .ai-btn.has-ai-hint .cloud-status-dot { background: var(--lime); animation: cloudPulse 0.9s ease-in-out infinite alternate; }
 @media (prefers-reduced-motion: reduce) { .ai-btn.has-ai-hint .cloud-status-dot { animation: none; } }
 .release-tag { font-style: normal; font-size: 10px; padding: 1px 6px; margin-left: 4px; border-radius: 999px; background: var(--lime); color: #111; vertical-align: middle; }
+.onboard-features { display: grid; gap: 10px; margin: 14px 0 4px; text-align: left; }
+.onboard-feature { background: var(--field-bg); border: 0.5px solid var(--line-strong); border-radius: 10px; padding: 12px 14px; }
+.onboard-feature p { margin: 6px 0 0; font-size: 12.5px; line-height: 1.45; color: var(--muted); }
+.onboard-feature .of-how { color: var(--text); }
+.of-head { display: flex; align-items: center; gap: 8px; font-size: 13.5px; color: var(--text); }
+.of-icon { font-size: 15px; width: 18px; text-align: center; color: var(--lime); }
+.of-tag { margin-left: auto; font: 700 9px/1 ui-monospace, Menlo, monospace; letter-spacing: 0.5px; padding: 3px 6px; border-radius: 4px; border: 0.5px solid var(--line-strong); color: var(--muted); }
+.of-tag.pro { background: var(--lime); border-color: var(--lime); color: #111; }
