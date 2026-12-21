@@ -35,6 +35,31 @@ cd transfer-worker && npx wrangler pages deploy "$DIR" --project-name cachetray-
 
 Cloudflare Pages redirects `/x.html` → `/x` (308). The phone app's service worker must cache the final URL (`/received`), never the `.html` one.
 
+## Handoff notes for the next agent (2026-12-22)
+
+**State:** 1.9.0 is built (`CacheTray-1.9.0.zip`, repo root) and was tested unpacked by the owner (connect, screenshot, search, save-back all worked with Claude). Upload to the Web Store is the owner's step. Everything is on `main`; the connector Worker, transfer Worker and website are already deployed.
+
+**UI changes in 1.9.0 (beyond the connector):**
+- Header: Pro users see a small `PRO` tag (opens the plan window) and an AI button (green dot while Claude/ChatGPT is connected, pulsing dot until first opened). Free users keep "Go Pro". Code: `billing-ui.js` `render()`, styles at the end of `popup.css`.
+- Pro window: for Pro users the pitch and price are hidden and the Claude & ChatGPT section moves to the top. After "Get connect code" it polls `/api/status` every 3 s and hides the single-use code once connected.
+- "What's new" and the 4th onboarding step explain phone (free) and Claude & ChatGPT (Pro) with how-to text.
+- Restore Pro: input accepts pasted keys with spaces/newlines; entering the install's own new key explains it cannot restore a payment.
+- Approval page (`mcp-worker/src/index.js`): says codes are single use; accepts pasted codes with spaces; serves the CacheTray icon (`/favicon.ico`, `/icon.png`, `serverInfo.icons`); `X-Robots-Tag: noindex`.
+
+**Testing gotchas (important):**
+- **Pro is per install, not per key.** Removing and re-loading the unpacked extension creates a new install (new sender ID) that starts Free. Use the Reload button on `chrome://extensions` instead.
+- Recovery keys shown in a fresh install were never used to pay, so Restore correctly says "No payment was made with this key". To test Pro without paying, mark the install in D1: `scripts/dev-pro.sh` (newest install) or
+  `npx wrangler d1 execute cachetray-transfers --remote --command "UPDATE devices SET plan='pro' WHERE id='<id>'"`. `isPro()` falls back to `devices.plan` only when the install has no subscription rows.
+- On 2026-12-21/22 about 7 test installs were hand-marked Pro. To revert: `UPDATE devices SET plan='free' WHERE platform='chrome-extension' AND plan='pro' AND id NOT IN (SELECT sender_id FROM billing_subscriptions)`.
+- macOS screenshots (Cmd+Shift+4) save a file, not clipboard; CacheTray only sees the clipboard. Fix: Cmd+Shift+5 → Options → Save to Clipboard. A "capture tab" shortcut was suggested but not built.
+
+**Website (SEO/GEO), deployed 2026-12-22:**
+- New guides: `blog/let-claude-chatgpt-see-your-clips`, `blog/get-clipboard-on-phone`; homepage section `#claude-chatgpt` with FAQ + FAQPage/Offer JSON-LD; `llms.txt` (privacy/security first); sitemap; links use final URLs without `.html` (Pages 308-redirects `.html`; `received.html` is deliberately left as is).
+- Owner submitted `sitemap.xml` in Google Search Console (first status was "Couldn't fetch", which was a startup delay; the file serves 200 with valid XML).
+- **Cloudflare "Bot Preference Sync" (AI Crawl Control → Preferences) was turned OFF** for the `gitflex.lol` zone. It had been injecting a managed block into every hostname's `robots.txt` that disallowed GPTBot, ClaudeBot, Google-Extended, etc. Turning it back on re-adds the block. The "Block Crawler" switches for `Claude-User` and `ChatGPT-User` on the AI Crawl Control → Security page were left ON; the connector still worked with them on, but they may limit on-demand page reads by those assistants.
+
+**Chrome Web Store reminder:** Privacy practices should declare "Website content" collected (opt-in clip sync for the connector), and the description can mention the Claude & ChatGPT connector.
+
 ## 1.9.0 (2026-12-21)
 
 **Use in Claude & ChatGPT (Pro, opt-in).** Pro window → "Use in Claude & ChatGPT": turn on sync, get a connect code, add `https://mcp.cachetray.gitflex.lol/mcp` as a custom connector (Claude: Settings → Connectors; ChatGPT: Plugins → Add custom MCP server), and type the code on the approval page.
