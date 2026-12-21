@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI crawlers explained</title>
+<meta name="claude:search" content="A plain-language guide to AI crawlers, robots.txt and Cloudflare's AI Crawl Control. It explains why Cloudflare blocked GPTBot and ClaudeBot on the CacheTray site, what was changed, and a better long-term setup. Reads like a short explainer or runbook with a crawler table and a decision list.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e7e4df,#171513);--ink:light-dark(#13110f,#f1ede6);--soft:light-dark(#57524b,#a9a399);--brick:light-dark(#c8371e,#ff7a5c);--panel:light-dark(#ffffff,#221f1c);--line:light-dark(#cfc9bf,#38332e);--ok:light-dark(#1f7a3a,#6fd08c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1100px;margin:0 auto}
+h1{font-size:clamp(32px,5vw,52px);line-height:1.05;font-weight:800;margin:0 0 14px}
+h2{font-size:clamp(22px,3vw,30px);line-height:1.1;font-weight:800;margin:0 0 12px;padding-top:12px;border-top:3px solid var(--ink)}
+p{max-width:68ch;margin:0 0 12px}
+code{font-family:ui-monospace,Menlo,monospace;font-size:.88em;background:var(--panel);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+pre{overflow-x:auto;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px;font:13.5px/1.55 ui-monospace,Menlo,monospace;margin:12px 0 0}
+.lead{font-size:19px;max-width:60ch}
+.verdict{background:var(--panel);border:1px solid var(--line);border-left:6px solid var(--brick);border-radius:8px;padding:16px 18px;margin-top:20px}
+.verdict b{color:var(--brick)}
+table{border-collapse:collapse;width:100%;font-size:15px;margin-top:14px;background:var(--panel);border-radius:8px}
+th{text-align:left;border-bottom:2px solid var(--ink);padding:10px}
+td{border-bottom:1px solid var(--line);padding:10px;vertical-align:top}
+td:first-child{font-weight:800}
+.scroll{overflow-x:auto}
+.yes{color:var(--ok);font-weight:800}.no{color:var(--brick);font-weight:800}
+.flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px;margin-top:16px}
+.flow div{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px}
+.flow b{display:block;margin-bottom:4px}
+.steps{list-style:none;padding:0;margin:14px 0 0;counter-reset:s}
+.steps li{counter-increment:s;display:grid;grid-template-columns:40px minmax(0,1fr);gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.steps li::before{content:counter(s);width:34px;height:34px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-weight:800}
+button{font:600 14px "Schibsted Grotesk",sans-serif;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--ink);background:var(--panel);color:var(--ink);cursor:pointer;margin-top:8px}
+button:focus-visible{outline:3px solid var(--brick);outline-offset:2px}
+@media(max-width:600px){table{font-size:13px}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+<h1>Why Cloudflare blocked AI crawlers on your site, and the better setup</h1>
+<p class="lead">Cloudflare switched on a setting that added “do not crawl” rules for AI companies to your <code>robots.txt</code>, and you never chose it. We turned it off. Below: what a crawler is, what that setting did, and how to decide who gets in.</p>
+<div class="verdict"><b>Short version.</b> Search engines and AI companies send bots to read your pages. Cloudflare told the AI-training bots to stay away. For a product you want ChatGPT and Claude to know about, that works against you. It is now off, and your own <code>robots.txt</code> controls it.</div>
+</div></header>
+
+<section class="band"><div class="wrap">
+<h2>What a crawler is, and the four kinds that matter</h2>
+<p>A crawler is a program that visits web pages and reads them. Every one announces a name (its “user agent”). The name tells you why it is there, and that decides whether you want it.</p>
+<div class="scroll"><table>
+<thead><tr><th>Kind</th><th>Examples</th><th>What it does with your page</th><th>Do you want it?</th></tr></thead>
+<tbody>
+<tr><td>Search</td><td>Googlebot, Bingbot</td><td>Puts your page in search results.</td><td class="yes">Yes</td></tr>
+<tr><td>AI search</td><td>OAI-SearchBot, Claude-SearchBot, PerplexityBot</td><td>Lets ChatGPT, Claude or Perplexity find and cite you when they search the web.</td><td class="yes">Yes</td></tr>
+<tr><td>On-demand</td><td>ChatGPT-User, Claude-User</td><td>Fetches a page because a person asked the assistant about it.</td><td class="yes">Usually yes</td></tr>
+<tr><td>AI training</td><td>GPTBot, ClaudeBot, Google-Extended, CCBot, Applebot-Extended</td><td>Collects text to train future models. Your page is not shown as a link.</td><td>Your choice. Allowing it is how a model can “just know” your product.</td></tr>
+</tbody></table></div>
+<p style="margin-top:14px">Blocking training bots does not remove you from Google or from AI search. Google-Extended, for example, only controls whether Gemini may train on your pages. Googlebot is separate.</p>
+</div></section>
+
+<section class="band" style="background:light-dark(#dcd8d1,#1d1a18)"><div class="wrap">
+<h2>What was happening on your site</h2>
+<div class="flow">
+<div><b>1. Default switched on</b>Cloudflare’s “Bot Preference Sync” (AI Crawl Control → Preferences) was on for the <code>gitflex.lol</code> zone.</div>
+<div><b>2. It edited robots.txt</b>It added a managed block above your own rules on every hostname: <code>Disallow: /</code> for GPTBot, ClaudeBot, Google-Extended, Applebot-Extended, CCBot and about 25 others, plus <code>Content-Signal: search=yes, ai-train=no</code>.</div>
+<div><b>3. Polite bots obey</b>robots.txt is a request, not a lock. Well-behaved crawlers read it and leave. That is why it hurt discoverability but never broke your site.</div>
+<div><b>4. We turned it off</b>Sync off, wait a few seconds, and <code>robots.txt</code> is back to “Allow all” plus the sitemap line. Checked on both <code>cachetray</code> and <code>mcp</code> hostnames.</div>
+</div>
+<p style="margin-top:16px">Two other things live in the same dashboard. The <b>Security</b> tab has “Block Crawler” switches that Cloudflare <em>enforces</em> at its edge, even against bots that ignore robots.txt. We left those alone. Two of them, <code>Claude-User</code> and <code>ChatGPT-User</code>, were on. Your connector kept working with them on (Claude made 41 successful requests that week), but they may stop assistants reading your public pages on request.</p>
+</div></section>
+
+<section class="band"><div class="wrap">
+<h2>The better setup, in order</h2>
+<ol class="steps">
+<li><div><b>Keep Bot Preference Sync off, and own your robots.txt.</b> Your file lives in the repo at <code>cachetraywebsite/robots.txt</code>, so changes are reviewed and versioned instead of appearing from a dashboard switch. It is a zone-wide setting, so one switch affected every site on <code>gitflex.lol</code>.</div></li>
+<li><div><b>Say what you allow, per purpose.</b> Cloudflare’s “content signals” are three yes/no answers in robots.txt. A sensible line for a product you want AI to recommend:
+<pre><code>User-agent: *
+Content-Signal: search=yes, ai-input=yes, ai-train=yes
+Allow: /
+
+Sitemap: https://cachetray.gitflex.lol/sitemap.xml</code></pre>
+Use <code>ai-train=no</code> if you would rather not feed training sets. <code>search</code> is classic results, <code>ai-input</code> is answers and grounding, <code>ai-train</code> is model training.</div></li>
+<li><div><b>Decide the two on-demand switches.</b> In AI Crawl Control → Security, switch off “Block Crawler” for <code>Claude-User</code> and <code>ChatGPT-User</code> if you want assistants to open your pages when a person asks. Test the connector afterwards.</div></li>
+<li><div><b>Protect the private parts with real controls.</b> robots.txt is not security. The connector endpoint is protected by login tokens, not by who the crawler claims to be. That is already how it works.</div></li>
+<li><div><b>Make the site easy to quote.</b> Clear headings, direct answers, FAQ markup and the guides we published matter more for AI answers than any file.</div></li>
+</ol>
+</div></section>
+
+<section class="band" style="background:light-dark(#dcd8d1,#1d1a18)"><div class="wrap">
+<h2>One correction about llms.txt</h2>
+<p>Earlier I said AI tools look for <code>llms.txt</code> on their own. That was too strong. It is a proposed convention for giving models a clean summary of a site. No major AI company has confirmed they use it when answering, so treat it as cheap and harmless, not a ranking lever. Your real gains come from the crawl access above and from pages that answer questions clearly.</p>
+</div></section>
+
+<section class="band"><div class="wrap">
+<h2>If you ever want to check or undo it</h2>
+<pre id="cmd"><code>curl -s https://cachetray.gitflex.lol/robots.txt | grep -v "^#"
+# Cloudflare dashboard: gitflex.lol → AI Crawl Control → Preferences → Bot Preference Sync
+# On = Cloudflare adds its block again. Off = your own robots.txt only.</code></pre>
+<button type="button" id="cp">Copy</button>
+<p style="margin-top:16px;color:var(--soft);font-size:14px">Recorded in CHANGELOG.md in the repo, under the 2026-12-22 handoff notes.</p>
+</div></section>
+
+<script>
+{
+document.getElementById('cp').onclick=async e=>{
+  try{await navigator.clipboard.writeText(document.getElementById('cmd').textContent);e.target.textContent='Copied'}catch(_){e.target.textContent='Select and copy'}
+  setTimeout(()=>{e.target.textContent='Copy'},1500);
+};
+}
+</script>
+</body>
+</html>
