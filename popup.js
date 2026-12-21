@@ -2182,7 +2182,7 @@ async function confirmClearAll() {
 // ── Onboarding ──────────────────────────────────────────────────────────────
 const ONBOARD_KEY = 'ct_onboarded_v1';
 let onboardIdx = 0;
-const ONBOARD_TOTAL = 3;
+const ONBOARD_TOTAL = 4;
 
 // Tell the user, once, when auto-capture refused something that looked like a
 // password or secret (only a count is stored, never the text).

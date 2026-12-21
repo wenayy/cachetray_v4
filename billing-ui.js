@@ -266,7 +266,15 @@
   }
   byId('billingCheckout').onclick = () => action('checkout', byId('billingCheckout'));
   byId('billingPortal').onclick = () => action('portal', byId('billingPortal'));
-  byId('billingRestore').onclick = () => action('restore', byId('billingRestore'));
+  byId('billingRestore').onclick = () => {
+    const typed = byId('restoreRecovery').value.replace(/[^a-f0-9]/gi, '').toLowerCase();
+    // Each install makes its own new key; that one can never restore an earlier payment.
+    if (typed && typed === byId('billingRecoveryKey').value.trim().toLowerCase()) {
+      byId('billingError').textContent = 'That is this install’s own new key. Enter the key you saved when you paid for Pro.';
+      return;
+    }
+    return action('restore', byId('billingRestore'));
+  };
   newsButton.onclick = () => { news.classList.add('open'); byId('newsClose').focus(); };
   proTag.onclick = () => open();
   byId('newsTryAi').onclick = async () => { await byId('newsClose').onclick(); open(); };

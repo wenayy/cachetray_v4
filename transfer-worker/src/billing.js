@@ -162,7 +162,7 @@ export async function restore(request, env, device) {
   if (!/^[a-f0-9]{64}$/.test(key)) return fail('Enter your saved recovery key');
   const row = await env.DB.prepare(`SELECT s.id, s.sender_id, s.checkout_id, s.billing_mode, s.product_id FROM billing_subscriptions s
     JOIN billing_checkouts c ON c.id = s.checkout_id WHERE c.recovery_hash = ?`).bind(await sha256(key)).first();
-  if (!row) return fail('No paid subscription found for this key', 404);
+  if (!row) return fail('No payment was made with this key. Enter the key you saved when you paid for Pro; a new install’s own key can’t restore it.', 404);
   if (row.billing_mode !== env.DODO_MODE || row.product_id !== env.DODO_PRODUCT_ID) return fail('This subscription belongs to a different payment environment or product.', 409);
   const other = await env.DB.prepare('SELECT id FROM billing_subscriptions WHERE sender_id = ? AND id != ? AND billing_mode = ? AND product_id = ?')
     .bind(device.id, row.id, env.DODO_MODE, env.DODO_PRODUCT_ID).first();
