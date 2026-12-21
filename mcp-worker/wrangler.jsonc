@@ -15,8 +15,8 @@
   "d1_databases": [
     { "binding": "DB", "database_name": "cachetray-transfers", "database_id": "b7dd6a70-f5b6-4f40-8b43-b84c8a0c5cd8" }
   ],
-  // R2 (images) is disabled on the account; re-add when enabled:
-  // "r2_buckets": [{ "binding": "OBJECTS", "bucket_name": "cachetray-transfers" }],
+  // R2 images (bucket shared with the transfer Worker)
+  "r2_buckets": [{ "binding": "OBJECTS", "bucket_name": "cachetray-transfers" }],
   "kv_namespaces": [{ "binding": "OAUTH_KV", "id": "57c2dca5aa0849e2940a5c7bc382f3db" }],
   "triggers": { "crons": ["17 * * * *"] }
 }

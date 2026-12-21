@@ -45,7 +45,7 @@ Cloudflare Pages redirects `/x.html` → `/x` (308). The phone app's service wor
 - Privacy policy updated (deployed).
 - Fixed: the "I saved this key" checkbox showed for Pro users (CSS overrode `hidden`).
 
-**Known issue: R2 is disabled on the Cloudflare account** (API error 10042). Images do not sync to the connector until R2 is re-enabled in the dashboard and the `r2_buckets` line in `mcp-worker/wrangler.jsonc` is restored and redeployed. The phone-transfer Worker's image sends also depend on R2.
+**R2 was re-enabled on 2026-12-21** (the subscription had been removed from the Cloudflare account, which broke image storage with API error 10042). The connector now has the `OBJECTS` binding and syncs images; the code still degrades gracefully (503, retried later) if R2 is ever off again.
 
 ## 1.8.3 (2026-12-20)
 
