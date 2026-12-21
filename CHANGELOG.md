@@ -58,6 +58,8 @@ Cloudflare Pages redirects `/x.html` → `/x` (308). The phone app's service wor
 - Owner submitted `sitemap.xml` in Google Search Console (first status was "Couldn't fetch", which was a startup delay; the file serves 200 with valid XML).
 - **Cloudflare "Bot Preference Sync" (AI Crawl Control → Preferences) was turned OFF** for the `gitflex.lol` zone. It had been injecting a managed block into every hostname's `robots.txt` that disallowed GPTBot, ClaudeBot, Google-Extended, etc. Turning it back on re-adds the block. The "Block Crawler" switches for `Claude-User` and `ChatGPT-User` on the AI Crawl Control → Security page were left ON; the connector still worked with them on, but they may limit on-demand page reads by those assistants.
 
+**Cleanup (2026-12-22):** test Pro marks reset to Free, all `ai_clips`, connect codes and the Claude grant/token deleted; payment records kept. R2 lifecycle rule `CacheTrayAiClipsExpiry` added: objects under `ai/` expire after 8 days (catches any image left by a failed delete; the Worker still deletes images with their clip).
+
 **Chrome Web Store reminder:** Privacy practices should declare "Website content" collected (opt-in clip sync for the connector), and the description can mention the Claude & ChatGPT connector.
 
 ## 1.9.0 (2026-12-21)
