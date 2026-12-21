@@ -47,6 +47,11 @@ Cloudflare Pages redirects `/x.html` → `/x` (308). The phone app's service wor
 
 **R2 was re-enabled on 2026-12-21** (the subscription had been removed from the Cloudflare account, which broke image storage with API error 10042). The connector now has the `OBJECTS` binding and syncs images; the code still degrades gracefully (503, retried later) if R2 is ever off again.
 
+**Server notes (2026-12-21):**
+- `cachetray-transfer-api` redeployed: the hourly device cleanup no longer deletes installs with `plan = 'pro'` or with connector clips. Before, an install marked Pro by hand (no billing rows, no phone) was deleted after a day, which broke its AI connection.
+- Billing check: the only "active" subscription row is a **test-mode** one from 6 Oct; the single live-mode subscription failed payment the same day. The last webhook arrived on 6 Oct. No live renewals have been missed because no live subscription has ever been active.
+- Expired phone-transfer rows (filename, type, size) stay in D1; R2 lifecycle rule `CacheTrayTransferExpiry` deletes the files after 1 day.
+
 ## 1.8.3 (2026-12-20)
 
 Built from the published 1.8.2 plus the fixes below. Worker and Dodo setup unchanged.

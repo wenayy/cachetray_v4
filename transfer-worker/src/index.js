@@ -472,6 +472,8 @@ export default {
       env.DB.prepare("DELETE FROM image_usage WHERE status = 'reserved' AND reserved_until < ?").bind(now - DAY),
       env.DB.prepare("DELETE FROM image_usage WHERE status = 'sent' AND sent_at <= ?").bind(now - DAY),
       env.DB.prepare(`DELETE FROM devices WHERE platform = 'chrome-extension' AND created_at <= ?
+        AND plan != 'pro'
+        AND id NOT IN (SELECT sender_id FROM ai_clips)
         AND id NOT IN (SELECT sender_id FROM pairings)
         AND id NOT IN (SELECT sender_device_id FROM transfers)
         AND id NOT IN (SELECT sender_id FROM image_usage)
