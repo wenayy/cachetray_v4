@@ -1,15 +1,32 @@
 # CacheTray
 
-> CacheTray is a Chrome extension that keeps what you copy while browsing (screenshots, links, text, code) in a tray, sends selected clips to ChatGPT or Claude in one click, syncs them to your phone, and with Pro lets Claude and ChatGPT search your recent clips through an MCP connector. No account required.
+> CacheTray is a privacy-first clipboard for AI workflows: a Chrome extension that keeps what you copy while browsing (screenshots, links, text, code) in a local tray, sends selected clips to ChatGPT or Claude in one click, opens them on your phone, and with Pro lets Claude and ChatGPT search your recent clips through an MCP connector. Local by default, no account, free to start.
+
+## Who it is for
+- People who use ChatGPT or Claude all day and are tired of downloading screenshots, re-copying links and pasting code by hand.
+- Developers sending error screenshots and code snippets to an AI assistant.
+- Researchers, students and writers collecting links and quotes to analyse with Claude or ChatGPT.
+- Anyone who copies something on their computer and needs it on their phone a minute later.
+
+## Privacy and security
+- Local by default: clips are stored in the browser on your own computer. Nothing leaves it unless you pair a phone or turn on the Claude & ChatGPT connector.
+- No account and no password: CacheTray never asks for an email address. Pro is restored with a recovery key that only you hold.
+- Secrets are filtered out: text that looks like a password, API key, private key or card number is not saved, and is checked again before any sync.
+- Opt-in sync that expires: phone clips are deleted after 24 hours; connector clips after 7 days.
+- You stay in control: Claude or ChatGPT can only read clips after you approve them with a one-time code from the extension. "Disconnect all" revokes access and deletes the cloud copy at once. Unpair a phone anytime.
+- Minimal data on the server: device tokens and connect codes are stored only as SHA-256 hashes, and each user's clips are isolated to their own installation.
+- Payments are handled by Dodo Payments; CacheTray never sees card details.
+- Privacy policy: https://cachetray.gitflex.lol/privacy
 
 ## Features
-- Clipboard capture: copying a screenshot, link, text or code saves it automatically; selecting text on a page copies and saves it. Passwords, API keys and card numbers are never saved.
-- Send to AI: insert selected clips into ChatGPT or Claude in one click.
-- Phone app: pair a phone by scanning a QR code; text, links and code sync, and images can be sent. Free for one phone.
-- Claude & ChatGPT connector (Pro): connect at https://mcp.cachetray.gitflex.lol/mcp with a one-time code from the extension. Claude and ChatGPT can list, search and open clips from the last 7 days and save notes back to CacheTray. Off by default; synced clips are deleted after 7 days.
+- Clipboard capture: copying a screenshot, link, text or code saves it automatically; selecting text on a page copies and saves it. Pause capture anytime.
+- Organised tray: clips sorted into images, links, text, code and tasks, with search.
+- Send to AI: select several clips (for example a screenshot, a link and a code snippet) and insert them into ChatGPT or Claude in one click.
+- Phone app: pair by scanning a QR code; text, links and code sync, and screenshots can be sent. Works on iPhone and Android from the browser, no app store.
+- Claude & ChatGPT connector (Pro): MCP server at https://mcp.cachetray.gitflex.lol/mcp. Claude and ChatGPT can list, search and open clips from the last 7 days (including screenshots) and save notes back to CacheTray. Works in Claude on web, desktop and mobile.
 
 ## Pricing
-- Free: unlimited clips in Chrome, 5 image sends to the phone per 24 hours, 1 phone.
+- Free: unlimited clips in Chrome, one-click sending to ChatGPT and Claude, 1 phone, 5 image sends to the phone per 24 hours.
 - Pro: $4.99/month USD. 50 images per phone, 100 clips per category, 2 phones, Claude & ChatGPT connector.
 
 ## Links
@@ -25,3 +42,6 @@
 - [How to get your computer clipboard on your phone](https://cachetray.gitflex.lol/blog/get-clipboard-on-phone)
 - [How to send screenshots to ChatGPT without downloading them](https://cachetray.gitflex.lol/blog/send-screenshots-to-chatgpt)
 - [Best AI clipboard extension for ChatGPT and Claude](https://cachetray.gitflex.lol/blog/best-ai-clipboard-extension)
+- [How to send code snippets and error screenshots to ChatGPT or Claude](https://cachetray.gitflex.lol/blog/send-code-snippets-to-ai)
+- [How to collect research links and send them to Claude](https://cachetray.gitflex.lol/blog/collect-research-links-for-claude)
+- [Clipboard manager for AI workflows](https://cachetray.gitflex.lol/blog/clipboard-manager-ai-workflows)
