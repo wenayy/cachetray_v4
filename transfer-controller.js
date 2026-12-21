@@ -242,8 +242,10 @@
   async function billingAction(action, recoveryKey) {
     const sender = await billingIdentity();
     if (action === 'checkout') recoveryKey = (await chrome.storage.local.get(BILLING_KEY))[BILLING_KEY];
+    // Pasted keys often carry spaces, line breaks or quotes: keep only the hex digits.
+    if (action === 'restore') recoveryKey = String(recoveryKey || '').replace(/[^a-f0-9]/gi, '').toLowerCase();
     const result = await api(`/api/billing/${action}`, { method: 'POST', body: JSON.stringify({ recoveryKey }) }, sender.senderToken);
-    if (action === 'restore') { await chrome.storage.local.set({ [BILLING_KEY]: recoveryKey.trim().toLowerCase() }); scheduleClipSync(); }
+    if (action === 'restore') { await chrome.storage.local.set({ [BILLING_KEY]: recoveryKey }); scheduleClipSync(); }
     return result;
   }
   globalThis.CacheTrayTransfer = { configured, devices, send, syncClips, scheduleClipSync,

@@ -49,7 +49,7 @@
     </section>
     <details class="billing-fine-print"><summary>How the limits work</summary><ul><li>Free: send up to 5 images in any 24 hours. Each send frees up again 24 hours later. Deleting an image on your phone does not give the send back.</li><li>Pro: no daily limit. Up to 50 images can be on your phone at once; deleting one, or letting it clear after 24 hours, makes room for another.</li><li>Text, links, code and tasks each count separately toward the clip limit.</li><li>Clips saved in Chrome are never limited by your plan.</li><li>Cancel anytime with Manage subscription.</li></ul></details>
     <details class="billing-restore"><summary>Already paid? Restore Pro with your key</summary>
-      <label for="restoreRecovery">Saved recovery key</label><input id="restoreRecovery" class="phone-pair-input" autocomplete="off" spellcheck="false" maxlength="64">
+      <label for="restoreRecovery">Saved recovery key</label><input id="restoreRecovery" class="phone-pair-input" autocomplete="off" spellcheck="false" maxlength="200">
       <button id="billingRestore" type="button" class="modal-btn">Restore Pro</button></details>
     <p id="billingError" class="phone-transfer-error" role="alert"></p>
     </div><div class="billing-footer"><button id="billingCheckout" type="button" class="modal-btn cloud-primary" disabled>Upgrade · $4.99/month</button>
