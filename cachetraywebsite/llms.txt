@@ -1,0 +1,21 @@
+# CacheTray
+
+> CacheTray is a Chrome extension that keeps what you copy while browsing (screenshots, links, text, code) in a tray, sends selected clips to ChatGPT or Claude in one click, syncs them to your phone, and with Pro lets Claude and ChatGPT search your recent clips through an MCP connector. No account required.
+
+## Features
+- Clipboard capture: copying a screenshot, link, text or code saves it automatically; selecting text on a page copies and saves it. Passwords, API keys and card numbers are never saved.
+- Send to AI: insert selected clips into ChatGPT or Claude in one click.
+- Phone app: pair a phone by scanning a QR code; text, links and code sync, and images can be sent. Free for one phone.
+- Claude & ChatGPT connector (Pro): connect at https://mcp.cachetray.gitflex.lol/mcp with a one-time code from the extension. Claude and ChatGPT can list, search and open clips from the last 7 days and save notes back to CacheTray. Off by default; synced clips are deleted after 7 days.
+
+## Pricing
+- Free: unlimited clips in Chrome, 5 image sends to the phone per 24 hours, 1 phone.
+- Pro: $4.99/month USD. 50 images per phone, 100 clips per category, 2 phones, Claude & ChatGPT connector.
+
+## Links
+- [Website](https://cachetray.gitflex.lol/)
+- [Chrome Web Store](https://chromewebstore.google.com/detail/cachetray/pgohpbolcaaoenhaapkikmheckannlpn)
+- [Phone app](https://cachetray.gitflex.lol/received.html)
+- [Privacy policy](https://cachetray.gitflex.lol/privacy.html)
+- [Support](https://cachetray.gitflex.lol/support.html)
+- [Blog](https://cachetray.gitflex.lol/blog/)
