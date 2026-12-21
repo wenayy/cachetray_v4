@@ -19,3 +19,9 @@
 - [Privacy policy](https://cachetray.gitflex.lol/privacy.html)
 - [Support](https://cachetray.gitflex.lol/support.html)
 - [Blog](https://cachetray.gitflex.lol/blog/)
+
+## Guides
+- [How to let Claude and ChatGPT see your screenshots and copied links](https://cachetray.gitflex.lol/blog/let-claude-chatgpt-see-your-clips.html)
+- [How to get your computer clipboard on your phone](https://cachetray.gitflex.lol/blog/get-clipboard-on-phone.html)
+- [How to send screenshots to ChatGPT without downloading them](https://cachetray.gitflex.lol/blog/send-screenshots-to-chatgpt.html)
+- [Best AI clipboard extension for ChatGPT and Claude](https://cachetray.gitflex.lol/blog/best-ai-clipboard-extension.html)

@@ -12,7 +12,7 @@
 <meta property="og:url" content="https://cachetray.gitflex.lol/blog/send-screenshots-to-chatgpt.html"/>
 <meta property="og:title" content="How to Send Screenshots to ChatGPT Without Downloading Them"/>
 <meta property="og:description" content="Stop saving screenshots to your downloads folder just to upload them to ChatGPT. Here is a faster way."/>
-<meta property="og:image" content="https://cachetray.gitflex.lol/og-image.png"/>
+<meta property="og:image" content="https://cachetray.gitflex.lol/logo-banner.png"/>
 <meta name="twitter:card" content="summary_large_image"/>
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Serif+Display:ital@0;1&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet"/>
@@ -59,7 +59,7 @@ footer{border-top:0.5px solid var(--line);padding:32px;display:flex;align-items:
 .footer-links{display:flex;gap:24px;}
 .footer-links a{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--faint);text-decoration:none;transition:color 0.15s;}
 .footer-links a:hover{color:var(--text);}
-@media(max-width:600px){nav{padding:0 16px;}.nav-links{display:none;}.article-wrap{padding:90px 20px 60px;}footer{padding:24px 16px;}}
+@media(max-width:600px){nav{padding:0 16px;}nav .btn-primary{font-size:11px;padding:8px 12px;}.nav-logo-text{font-size:17px;}code{overflow-wrap:anywhere;}.nav-links{display:none;}.article-wrap{padding:90px 20px 60px;}footer{padding:24px 16px;}}
 </style>
 </head>
 <body>
@@ -138,6 +138,10 @@ footer{border-top:0.5px solid var(--line);padding:32px;display:flex;align-items:
   <h2>Combine with text and links</h2>
   <p>Often when you send a screenshot to ChatGPT, you also want to add context — maybe a link to the docs page you are looking at, or a code snippet that relates to the screenshot. With CacheTray you can select all of them at once: the screenshot, the link, the code — and send them all into ChatGPT in one action.</p>
 
+  <div class="callout">
+    <p><strong>New:</strong> with CacheTray Pro, Claude and ChatGPT can look up your recent clips themselves. See <a href="let-claude-chatgpt-see-your-clips.html">how to let Claude and ChatGPT see your screenshots and links</a>, or <a href="get-clipboard-on-phone.html">get your clipboard on your phone</a>.</p>
+  </div>
+
   <div class="cta-box">
     <h2>Stop the download-upload loop</h2>
     <p>Install CacheTray and send screenshots to ChatGPT in one click. Free, no account required, works entirely in your browser.</p>
@@ -150,7 +154,7 @@ footer{border-top:0.5px solid var(--line);padding:32px;display:flex;align-items:
 
   <h2>Frequently asked questions</h2>
   <h2 style="font-size:17px;margin-top:24px;font-weight:600;">Does CacheTray upload my screenshots anywhere?</h2>
-  <p>No. CacheTray stores everything locally in your browser. Nothing is sent to any server. Your screenshots, links, and text stay on your machine.</p>
+  <p>Not by default. CacheTray stores everything locally in your browser. Clips are only synced if you pair a phone or turn on the optional Claude &amp; ChatGPT connector, and passwords and keys are never sent.</p>
   <h2 style="font-size:17px;margin-top:24px;font-weight:600;">Does it work with all types of screenshots?</h2>
   <p>Yes — any screenshot you copy to your clipboard is captured automatically, whether you use the built-in system shortcut, a snipping tool, or a third-party screenshot app.</p>
   <h2 style="font-size:17px;margin-top:24px;font-weight:600;">Can I send multiple screenshots at once?</h2>
