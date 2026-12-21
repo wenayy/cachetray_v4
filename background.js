@@ -1,4 +1,4 @@
-importScripts('shared.js', 'collection-store.js', 'sensitive.js', 'transfer-config.js', 'transfer-controller.js');
+importScripts('shared.js', 'collection-store.js', 'sensitive.js', 'transfer-config.js', 'transfer-controller.js', 'ai-connect.js');
 
 const {
   STORAGE_KEY, CAPTURE_KEY, COLORS, CAT_LIMIT,
@@ -425,9 +425,16 @@ async function runCleanup() {
   }
 }
 
+CacheTrayAI.addFromAi = clip => enqueueSave(() => clip.url
+  ? addStoredNote(clip.title || clip.url, { type: 'link', url: clip.url, content: clip.title || clip.url, force: true })
+  : addStoredNote(clip.text, { force: true }));
+
 chrome.alarms.onAlarm.addListener((alarm) => {
   if (alarm.name === CLEANUP_ALARM) enqueueSave(runCleanup);
-  if (alarm.name === PHONE_SYNC_ALARM) CacheTrayTransfer.syncClips().catch(() => {});
+  if (alarm.name === PHONE_SYNC_ALARM) {
+    CacheTrayTransfer.syncClips().catch(() => {});
+    CacheTrayAI.syncNow().catch(() => {});
+  }
   if (alarm.name === 'ct_phone_connect') CacheTrayTransfer.resumeConnect().catch(() => {});
 });
 
@@ -517,6 +524,10 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     sender.url === chrome.runtime.getURL(OFFSCREEN_DOCUMENT_PATH);
   const contentPage = sender?.id === chrome.runtime.id && Number.isInteger(sender?.tab?.id) &&
     /^https?:\/\//.test(sender.url || '');
+  if (message.type.startsWith('AI_') && !extensionPage) {
+    sendResponse({ ok: false, error: 'AI connector settings require a CacheTray extension page.' });
+    return false;
+  }
   if (message.type.startsWith('COLLECTION_') && !extensionPage) {
     sendResponse({ ok: false, error: 'Collection mutations require a CacheTray extension page.' });
     return false;
@@ -580,6 +591,10 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
         return;
       }
 
+      if (message.type === 'AI_STATUS') { sendResponse({ ok: true, ...await CacheTrayAI.status() }); return; }
+      if (message.type === 'AI_SET_SYNC') { sendResponse({ ok: true, ...await CacheTrayAI.setEnabled(message.enabled === true) }); return; }
+      if (message.type === 'AI_CONNECT_CODE') { sendResponse({ ok: true, ...await CacheTrayAI.connectCode() }); return; }
+      if (message.type === 'AI_DISCONNECT') { sendResponse({ ok: true, ...await CacheTrayAI.disconnect(message.deleteClips !== false) }); return; }
       if (message.type === 'TRANSFER_DEVICES') {
         const account = CacheTrayTransfer.configured() ? await CacheTrayTransfer.accountStatus().catch(() => null) : null;
         sendResponse({ ok: true, devices: await CacheTrayTransfer.devices(), configured: CacheTrayTransfer.configured(),

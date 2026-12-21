@@ -10,6 +10,7 @@ why, and how to release without losing work.
 | Chrome extension | repo root (`manifest.json`, `background.js`, `popup.js`, …) | `node scripts/package-extension.cjs` → upload `CacheTray-<version>.zip` in the Chrome Web Store dashboard |
 | Phone web app + site | `cachetraywebsite/` → https://cachetray.gitflex.lol | Cloudflare Pages project `cachetray-web`, **not connected to Git**. Deploy by hand (see below) |
 | API / billing Worker | `transfer-worker/` → `cachetray-transfer-api.cachetray-vinay.workers.dev` | `cd transfer-worker && npx wrangler deploy` |
+| Claude / ChatGPT connector (MCP) | `mcp-worker/` → https://mcp.cachetray.gitflex.lol/mcp | `cd mcp-worker && npm ci && npx wrangler deploy`. Shares the D1 database; OAuth state in KV `OAUTH_KV` |
 | Payments | Dodo Payments (live mode) | Secrets `DODO_API_KEY`, `DODO_WEBHOOK_SECRET`, R2 keys are set on the Worker |
 
 Extension ID in the Store: `pgohpbolcaaoenhaapkikmheckannlpn`.
@@ -33,6 +34,18 @@ cd transfer-worker && npx wrangler pages deploy "$DIR" --project-name cachetray-
 ```
 
 Cloudflare Pages redirects `/x.html` → `/x` (308). The phone app's service worker must cache the final URL (`/received`), never the `.html` one.
+
+## 1.9.0 (2026-12-21)
+
+**Use in Claude & ChatGPT (Pro, opt-in).** Pro window → "Use in Claude & ChatGPT": turn on sync, get a connect code, add `https://mcp.cachetray.gitflex.lol/mcp` as a custom connector (Claude: Settings → Connectors; ChatGPT: Plugins → Add custom MCP server), and type the code on the approval page.
+
+- `mcp-worker/`: OAuth 2.1 (PKCE S256, dynamic client registration, client ID metadata documents, RFC 9207 `iss`) via `@cloudflare/workers-oauth-provider` 1.5; a stateless JSON-RPC MCP endpoint with tools `list_recent_clips`, `search_clips`, `get_clip`, `get_image`, `save_to_cachetray` (all with explicit annotations). Pro is checked on every call.
+- D1 migration `0007_ai_connectors.sql`: `ai_clips` (7-day expiry, 500 newest per install), `ai_connect_codes` (10-minute single-use, hashed), `ai_connect_attempts` (10 wrong codes per IP per hour). Hourly cron deletes expired rows.
+- Extension `ai-connect.js`: syncs the last 7 days of clips; the sensitive filter runs again before upload; local deletes delete the cloud copy; clips the AI saves are pulled into the inbox. Turning sync off, or Disconnect, revokes all grants and deletes the cloud copy.
+- Privacy policy updated (deployed).
+- Fixed: the "I saved this key" checkbox showed for Pro users (CSS overrode `hidden`).
+
+**Known issue: R2 is disabled on the Cloudflare account** (API error 10042). Images do not sync to the connector until R2 is re-enabled in the dashboard and the `r2_buckets` line in `mcp-worker/wrangler.jsonc` is restored and redeployed. The phone-transfer Worker's image sends also depend on R2.
 
 ## 1.8.3 (2026-12-20)
 

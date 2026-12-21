@@ -256,4 +256,6 @@
     accountStatus: () => serialized(accountStatus) };
   globalThis.CacheTrayTransfer.prepareBilling = newKey => serialized(() => prepareBilling(newKey));
   globalThis.CacheTrayTransfer.billingAction = (action, key) => serialized(() => billingAction(action, key));
+  // Used by ai-connect.js: the same installation identity the Worker already knows.
+  globalThis.CacheTrayTransfer.identity = () => serialized(billingIdentity);
 })();

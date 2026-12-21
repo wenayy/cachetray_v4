@@ -1,0 +1,22 @@
+{
+  "name": "cachetray-mcp",
+  "account_id": "257d1382cd7a62b32959c41c3257bf19",
+  "main": "src/index.js",
+  "compatibility_date": "2026-09-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "routes": [{ "pattern": "mcp.cachetray.gitflex.lol", "custom_domain": true }],
+  "workers_dev": false,
+  "vars": {
+    "DODO_MODE": "live",
+    "DODO_PRODUCT_ID": "pdt_0Np9oDMbAPR3D75QQMagd",
+    "PUBLIC_ORIGIN": "https://mcp.cachetray.gitflex.lol",
+    "EXTENSION_ORIGIN": "chrome-extension://pgohpbolcaaoenhaapkikmheckannlpn"
+  },
+  "d1_databases": [
+    { "binding": "DB", "database_name": "cachetray-transfers", "database_id": "b7dd6a70-f5b6-4f40-8b43-b84c8a0c5cd8" }
+  ],
+  // R2 (images) is disabled on the account; re-add when enabled:
+  // "r2_buckets": [{ "binding": "OBJECTS", "bucket_name": "cachetray-transfers" }],
+  "kv_namespaces": [{ "binding": "OAUTH_KV", "id": "57c2dca5aa0849e2940a5c7bc382f3db" }],
+  "triggers": { "crons": ["17 * * * *"] }
+}

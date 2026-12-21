@@ -26,6 +26,26 @@
       <button id="newRecovery" type="button" class="modal-btn">New key</button></div>
       <label id="billingSavedLabel" class="billing-saved"><input id="recoverySaved" type="checkbox"> I saved this key somewhere safe</label>
     </section>
+    <section id="aiSection" class="billing-ai" aria-labelledby="aiTitle">
+      <div class="billing-step-title" id="aiTitle">Use in Claude &amp; ChatGPT</div>
+      <p class="billing-key-why">Let Claude and ChatGPT use what you copied in the last 7 days. Ask “use my last screenshot” or “find the link I saved about webhooks”.</p>
+      <p id="aiProOnly" class="billing-table-note">Included with Pro.</p>
+      <div id="aiControls" hidden>
+        <label class="billing-saved"><input id="aiSync" type="checkbox"> Copy my recent clips to CacheTray’s server for AI apps</label>
+        <p class="billing-table-note">Kept 7 days, then deleted. Passwords, keys and card numbers are never sent. Turn off anytime to delete the copy.</p>
+        <button id="aiGetCode" type="button" class="modal-btn cloud-primary">Get connect code</button>
+        <div id="aiCodeBox" class="billing-ai-code" hidden>
+          <p class="billing-table-note">1. Add this connector URL:</p>
+          <div class="billing-key-actions"><input id="aiUrl" class="phone-pair-input billing-key-input" readonly><button id="aiCopyUrl" type="button" class="modal-btn">Copy</button></div>
+          <p class="billing-table-note"><b>Claude:</b> Settings → Connectors → Add custom connector.<br><b>ChatGPT:</b> Plugins → + → Add custom MCP server.</p>
+          <p class="billing-table-note">2. When it asks, type this code (valid 10 minutes):</p>
+          <div id="aiCode" class="billing-ai-code-value" aria-live="polite"></div>
+        </div>
+        <p id="aiConnections" class="billing-table-note"></p>
+        <button id="aiDisconnect" type="button" class="modal-btn" hidden>Disconnect all and delete cloud copy</button>
+      </div>
+      <p id="aiError" class="phone-transfer-error" role="alert"></p>
+    </section>
     <details class="billing-fine-print"><summary>How the limits work</summary><ul><li>Free: send up to 5 images in any 24 hours. Each send frees up again 24 hours later. Deleting an image on your phone does not give the send back.</li><li>Pro: no daily limit. Up to 50 images can be on your phone at once; deleting one, or letting it clear after 24 hours, makes room for another.</li><li>Text, links, code and tasks each count separately toward the clip limit.</li><li>Clips saved in Chrome are never limited by your plan.</li><li>Cancel anytime with Manage subscription.</li></ul></details>
     <details class="billing-restore"><summary>Already paid? Restore Pro with your key</summary>
       <label for="restoreRecovery">Saved recovery key</label><input id="restoreRecovery" class="phone-pair-input" autocomplete="off" spellcheck="false" maxlength="64">
@@ -113,6 +133,48 @@
       await showKey(result.recoveryKey);
     } finally { loading = false; render(); }
   }
+  // ── AI connectors ──
+  let aiState = null;
+  function renderAi() {
+    const pro = account?.plan === 'pro';
+    byId('aiProOnly').hidden = pro;
+    byId('aiControls').hidden = !pro;
+    if (!pro) return;
+    byId('aiSync').checked = aiState?.enabled === true;
+    byId('aiUrl').value = aiState?.connectorUrl || 'https://mcp.cachetray.gitflex.lol/mcp';
+    const connections = aiState?.connections || [];
+    byId('aiConnections').textContent = connections.length
+      ? `Connected: ${connections.map(c => c.client).join(', ')} · ${aiState.clips || 0} clips available`
+      : aiState?.enabled ? `${aiState.clips || 0} clips ready. Connect Claude or ChatGPT with a code.` : '';
+    byId('aiDisconnect').hidden = !connections.length && !aiState?.enabled;
+  }
+  async function aiCall(message) {
+    byId('aiError').textContent = '';
+    try { const result = await call(message); aiState = { ...aiState, ...result }; return result; }
+    catch (error) { byId('aiError').textContent = error.message; return null; }
+    finally { renderAi(); }
+  }
+  byId('aiSync').onchange = () => aiCall({ type: 'AI_SET_SYNC', enabled: byId('aiSync').checked });
+  byId('aiGetCode').onclick = async () => {
+    byId('aiGetCode').disabled = true;
+    const result = await aiCall({ type: 'AI_CONNECT_CODE' });
+    byId('aiGetCode').disabled = false;
+    if (!result) return;
+    byId('aiCode').textContent = result.code;
+    byId('aiCodeBox').hidden = false;
+    aiCall({ type: 'AI_STATUS' });
+  };
+  byId('aiCopyUrl').onclick = async () => {
+    try { await navigator.clipboard.writeText(byId('aiUrl').value); byId('aiCopyUrl').textContent = 'Copied ✓'; }
+    catch (_) { byId('aiUrl').select(); }
+  };
+  byId('aiDisconnect').onclick = async () => {
+    if (!confirm('Disconnect Claude and ChatGPT and delete the cloud copy of your clips?')) return;
+    await aiCall({ type: 'AI_DISCONNECT', deleteClips: true });
+    byId('aiCodeBox').hidden = true;
+    aiCall({ type: 'AI_STATUS' });
+  };
+
   async function open() {
     overlay.classList.add('open'); byId('billingError').textContent = '';
     byId('billingClose').focus();
@@ -126,6 +188,8 @@
     } catch (_) { /* fall through to the live load */ }
     render();
     try { await load(); } catch (error) { byId('billingError').textContent = error.message; }
+    renderAi();
+    if (account?.plan === 'pro') aiCall({ type: 'AI_STATUS' });
   }
   const close = () => { overlay.classList.remove('open'); planButton.focus(); };
   planButton.onclick = open;
